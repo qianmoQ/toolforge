@@ -201,6 +201,7 @@ Interface rules:
 - All text comes from the locales; never hard-code strings in the interface.
 - Do not use localStorage, IndexedDB or other browser storage. Persist state with `usePluginState`, which the host stores in the ToolForge SQLite database.
 - Icon buttons need a Tooltip. Panel bodies have no padding by default, so add it yourself (for example `p-3`) for forms or text.
+- To work with another tool (for example to send users to download a model), open it with `host.openTool(pluginId, text?)` and check whether its resources are downloaded with `host.resources(pluginId)`. Both are available from app 0.2.6, so check that they exist before calling.
 
 ## Step 4: Open it to the command line and AI agents
 

@@ -1,7 +1,7 @@
 export { callPlugin } from './call'
 export { CopyButton, ValueRow, useCopy, type CopyButtonProps } from './copy'
 export { FormatterTool, type FormatterMode, type FormatterResult, type FormatterToolProps } from './formatter'
-export { host, type FileFilter } from './host'
+export { host, registerToolOpener, type FileFilter, type ToolOpener } from './host'
 export { PluginProvider, useLaunchInput, usePlugin, type LaunchInput } from './context'
 export { ResourceItem, formatBytes, useResources, type ResourceItemProps, type ResourceStatus, type ResourcesApi } from './resources'
 export { useDebouncedCall } from './useDebouncedCall'

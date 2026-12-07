@@ -201,6 +201,7 @@ export default function MyTool() {
 - 所有文案走 locales，不在界面里写死文字。
 - 不使用 localStorage、IndexedDB 等浏览器存储；需要保存的状态用 `usePluginState`，由宿主存进 ToolForge 的 SQLite。
 - 图标按钮必须带 Tooltip；Panel 正文默认没有内边距，放表单或文字时自己加（例如 `p-3`）。
+- 需要别的工具配合时（例如引导用户去下载模型），用 `host.openTool(pluginId, text?)` 打开那个工具，用 `host.resources(pluginId)` 查询它的资源是否已下载。两者从应用 0.2.6 起提供，调用前先判断是否存在。
 
 ## 第四步：开放给命令行与 AI Agent
 

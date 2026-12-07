@@ -1,10 +1,12 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { invoke } from '@tauri-apps/api/core'
+import { registerToolOpener } from '@toolforge/plugin-ui-sdk'
 import { App } from './App'
 import { initI18n } from './i18n'
 import { registerPluginLocales } from './plugins/modules'
 import { exposeSharedModules } from './plugins/shared'
+import { pluginById, useApp } from './stores/app'
 import { initialLocale, applyTheme, usePrefs } from './stores/prefs'
 import './styles.css'
 
@@ -23,6 +25,14 @@ applyTheme(usePrefs.getState().theme ?? 'system')
 await initI18n(initialLocale())
 registerPluginLocales()
 exposeSharedModules()
+// 插件界面通过 host.openTool 打开其他工具（例如引导到下载模型的工具）
+registerToolOpener((pluginId, text) => {
+  const app = useApp.getState()
+  if (!pluginById(app.plugins, pluginId)) return false
+  if (text) app.openToolWith(pluginId, text)
+  else app.openTool(pluginId)
+  return true
+})
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
