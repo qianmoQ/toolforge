@@ -115,7 +115,11 @@
     "ai.acrostic_length_invalid": "每句只能是五言或七言",
     "ai.couplet_too_long": "上联不能超过 {{max}} 字",
     "ai.no_occasion": "请选择祝福的场合",
-    "ai.details_too_long": "补充信息不能超过 {{max}} 字"
+    "ai.details_too_long": "补充信息不能超过 {{max}} 字",
+    "ai.presets_invalid": "预设文件格式不正确：{{detail}}",
+    "ai.presets_wrong_kind": "这不是 AI 写作助手的预设文件",
+    "ai.presets_version": "预设文件版本 {{version}} 暂不支持，请升级 ToolForge",
+    "ai.presets_too_many": "预设不能超过 {{max}} 个"
   },
   "styles": {
     "none": "保持原有语气",
@@ -151,17 +155,20 @@
     "hints": {
       "acrostic": "输入 2–8 个字，每句诗依次以这些字开头",
       "couplet": "输入上联，生成下联与四字横批",
-      "blessing": "选择场合，可补充对象、称呼等信息"
+      "blessing": "选择场合，可补充对象、称呼等信息",
+      "custom": ""
     },
     "inputs": {
       "acrostic": "藏头字",
       "couplet": "上联",
-      "blessing": "补充信息（可选）"
+      "blessing": "补充信息（可选）",
+      "custom": "补充内容（可选）"
     },
     "placeholders": {
       "acrostic": "例如：新年快乐",
       "couplet": "例如：春回大地千山秀",
-      "blessing": "例如：给爸妈，祝身体健康"
+      "blessing": "例如：给爸妈，祝身体健康",
+      "custom": "例如：主角是一只叫小白的猫"
     },
     "five": "五言",
     "seven": "七言",
@@ -189,5 +196,26 @@
     "acrostic_length": "第 {{line}} 句应为 {{expected}} 字，实际 {{actual}} 字",
     "couplet_format": "没有找到「下联：」",
     "couplet_length": "下联应为 {{expected}} 字，实际 {{actual}} 字"
+  },
+  "presets": {
+    "title": "我的预设",
+    "empty": "还没有自定义预设，点 + 新建，或导入别人分享的预设文件",
+    "add": "新建预设",
+    "import": "导入预设",
+    "export": "导出预设",
+    "edit": "编辑",
+    "delete": "删除",
+    "addTitle": "新建预设",
+    "editTitle": "编辑预设",
+    "hint": "写下每次生成时交给模型的指令；输入框中的内容会作为补充一起发送。",
+    "name": "名称",
+    "namePlaceholder": "例如：打油诗",
+    "duplicate": "已有同名预设",
+    "instruction": "指令",
+    "instructionPlaceholder": "例如：写一首诙谐的打油诗，四句，押韵",
+    "save": "保存",
+    "cancel": "取消",
+    "exported": "已导出 {{count}} 个预设",
+    "imported": "已导入 {{count}} 个预设，跳过 {{skipped}} 个"
   }
 }

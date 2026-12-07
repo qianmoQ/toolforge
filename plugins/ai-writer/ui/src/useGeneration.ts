@@ -27,7 +27,7 @@ export interface GenerateRequest {
   model?: string
 }
 
-export type Preset = 'acrostic' | 'couplet' | 'blessing'
+export type Preset = 'acrostic' | 'couplet' | 'blessing' | 'custom'
 export type Occasion =
   | 'springFestival'
   | 'newYear'
@@ -41,6 +41,7 @@ export type Occasion =
   | 'housewarming'
   | 'businessOpening'
 
+/** 内置预设；custom 是用户自定义的预设 */
 export const PRESETS: Preset[] = ['acrostic', 'couplet', 'blessing']
 export const OCCASIONS: Occasion[] = [
   'springFestival',
@@ -61,6 +62,7 @@ export interface CreateRequest {
   text: string
   lineLength?: 5 | 7
   occasion?: Occasion
+  instruction?: string
   model?: string
 }
 

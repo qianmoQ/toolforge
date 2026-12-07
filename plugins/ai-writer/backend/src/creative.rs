@@ -22,6 +22,8 @@ pub enum Preset {
     Acrostic,
     Couplet,
     Blessing,
+    /// 用户自定义的预设：指令 + 可选的内容
+    Custom,
 }
 
 #[derive(Debug, Clone, Copy, Deserialize, PartialEq, Eq)]
@@ -70,6 +72,9 @@ pub struct CreativeRequest {
     pub line_length: Option<u8>,
     #[serde(default)]
     pub occasion: Option<Occasion>,
+    /// 自定义预设的指令
+    #[serde(default)]
+    pub instruction: Option<String>,
     #[serde(default)]
     pub model: Option<String>,
 }
@@ -190,6 +195,28 @@ pub fn build(request: &CreativeRequest) -> PluginResult<(Prompt, usize)> {
                 220,
             )
         }
+        Preset::Custom => {
+            let instruction = request
+                .instruction
+                .as_deref()
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .ok_or_else(|| PluginError::new("ai.no_instruction"))?;
+            if instruction.chars().count() > crate::presets::MAX_INSTRUCTION {
+                return Err(PluginError::new("ai.instruction_too_long")
+                    .with("max", crate::presets::MAX_INSTRUCTION));
+            }
+            let details = request.text.trim();
+            if details.chars().count() > MAX_DETAILS {
+                return Err(PluginError::new("ai.details_too_long").with("max", MAX_DETAILS));
+            }
+            let content = if details.is_empty() {
+                String::new()
+            } else {
+                format!("\n内容：{details}")
+            };
+            (format!("{instruction}{content}"), 400)
+        }
     };
     Ok((
         Prompt {
@@ -286,7 +313,7 @@ pub fn verify(request: &CreativeRequest, output: &str) -> Vec<Check> {
                 Some(_) => {}
             }
         }
-        Preset::Blessing => {}
+        Preset::Blessing | Preset::Custom => {}
     }
     out
 }

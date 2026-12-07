@@ -117,7 +117,11 @@
     "ai.acrostic_length_invalid": "Lines can only have 5 or 7 characters",
     "ai.couplet_too_long": "The first line can be at most {{max}} characters",
     "ai.no_occasion": "Choose an occasion",
-    "ai.details_too_long": "Details can be at most {{max}} characters"
+    "ai.details_too_long": "Details can be at most {{max}} characters",
+    "ai.presets_invalid": "The preset file is malformed: {{detail}}",
+    "ai.presets_wrong_kind": "This is not an AI Writing Assistant preset file",
+    "ai.presets_version": "Preset file version {{version}} is not supported yet; update ToolForge",
+    "ai.presets_too_many": "There can be at most {{max}} presets"
   },
   "styles": {
     "none": "Keep the original tone",
@@ -153,17 +157,20 @@
     "hints": {
       "acrostic": "Enter 2 to 8 Chinese characters; each line of the poem starts with one of them in order",
       "couplet": "Enter the first line to get the second line and a four-character horizontal scroll",
-      "blessing": "Choose the occasion and optionally add who it is for"
+      "blessing": "Choose the occasion and optionally add who it is for",
+      "custom": ""
     },
     "inputs": {
       "acrostic": "Head characters",
       "couplet": "First line",
-      "blessing": "Details (optional)"
+      "blessing": "Details (optional)",
+      "custom": "Extra content (optional)"
     },
     "placeholders": {
       "acrostic": "For example: 新年快乐",
       "couplet": "For example: 春回大地千山秀",
-      "blessing": "For example: for my parents, wishing them good health"
+      "blessing": "For example: for my parents, wishing them good health",
+      "custom": "For example: the hero is a cat called Snowball"
     },
     "five": "5 characters",
     "seven": "7 characters",
@@ -191,5 +198,27 @@
     "acrostic_length": "Line {{line}} should have {{expected}} characters, has {{actual}}",
     "couplet_format": "No line starting with 下联 was found",
     "couplet_length": "The second line should have {{expected}} characters, has {{actual}}"
+  },
+  "presets": {
+    "title": "My presets",
+    "empty": "No custom presets yet. Choose + to create one, or import a preset file someone shared",
+    "add": "New preset",
+    "import": "Import presets",
+    "export": "Export presets",
+    "edit": "Edit",
+    "delete": "Delete",
+    "addTitle": "New preset",
+    "editTitle": "Edit preset",
+    "hint": "Write the instruction given to the model each time; what you type in the input is sent along as extra content.",
+    "name": "Name",
+    "namePlaceholder": "For example: limerick",
+    "duplicate": "A preset with this name already exists",
+    "instruction": "Instruction",
+    "instructionPlaceholder": "For example: write a funny four-line rhyming poem",
+    "save": "Save",
+    "cancel": "Cancel",
+    "exported_one": "Exported {{count}} preset",
+    "exported_other": "Exported {{count}} presets",
+    "imported": "Imported {{count}}, skipped {{skipped}}"
   }
 }

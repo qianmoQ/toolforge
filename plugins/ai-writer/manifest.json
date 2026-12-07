@@ -13,7 +13,9 @@
     "generate": { "task": true, "interface": false },
     "create": { "task": true, "interface": false },
     "diff": { "interface": false },
-    "merge": { "interface": false }
+    "merge": { "interface": false },
+    "presets_export": { "interface": false },
+    "presets_import": { "interface": false }
   },
   "sensitive": false,
   "resources": [

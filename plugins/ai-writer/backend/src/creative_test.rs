@@ -6,6 +6,7 @@ fn request(preset: Preset, text: &str) -> CreativeRequest {
         text: text.into(),
         line_length: None,
         occasion: None,
+        instruction: None,
         model: None,
     }
 }
@@ -128,4 +129,20 @@ fn tidy_drops_an_echoed_upper_line() {
     );
     let blessing = request(Preset::Blessing, "");
     assert_eq!(tidy(&blessing, "春回大地千山秀"), "春回大地千山秀");
+}
+
+#[test]
+fn custom_presets_use_their_instruction_and_optional_content() {
+    let mut r = request(Preset::Custom, "");
+    assert_eq!(build(&r).unwrap_err().code, "ai.no_instruction");
+    r.instruction = Some("写一首关于猫的打油诗".into());
+    let (prompt, _) = build(&r).unwrap();
+    assert_eq!(prompt.user, "写一首关于猫的打油诗");
+    r.text = "猫叫小白".into();
+    assert_eq!(
+        build(&r).unwrap().0.user,
+        "写一首关于猫的打油诗\n内容：猫叫小白"
+    );
+    r.instruction = Some("x".repeat(crate::presets::MAX_INSTRUCTION + 1));
+    assert_eq!(build(&r).unwrap_err().code, "ai.instruction_too_long");
 }

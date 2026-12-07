@@ -3,6 +3,7 @@ import { Button, CodeEditor, Input, Panel, Progress, SegmentedControl, Select, S
 import { CopyButton, ResourceItem, host, useLaunchInput, usePlugin, usePluginState, useResources } from '@toolforge/plugin-ui-sdk'
 import { ArrowLeftRight, Brain, CheckCheck, Feather, FolderOpen, PenLine, Save, Sparkles, Square, TriangleAlert, Undo2, Wand2 } from 'lucide-react'
 import { ChangeReview, type DiffOut } from './ChangeReview'
+import { CustomPresets, type CustomPreset } from './CustomPresets'
 import { ACTIONS, LANGUAGES, OCCASIONS, PRESETS, STYLES, SUMMARY_MODES, useGeneration, type Action, type Occasion, type Preset, type Style, type SummaryMode } from './useGeneration'
 
 const MODELS = ['qwen2.5-1.5b-instruct', 'qwen2.5-0.5b-instruct'] as const
@@ -22,6 +23,8 @@ interface Settings {
   preset: Preset
   lineLength: 5 | 7
   occasion: Occasion
+  /** 选中的自定义预设名称 */
+  customName: string | null
 }
 
 const DEFAULTS: Settings = {
@@ -36,6 +39,7 @@ const DEFAULTS: Settings = {
   preset: 'acrostic',
   lineLength: 7,
   occasion: 'springFestival',
+  customName: null,
 }
 
 type OutputView = 'result' | 'review'
@@ -50,6 +54,7 @@ export function AiWriter() {
   // 旧版本保存的设置没有新字段
   const settings = { ...DEFAULTS, ...stored }
   const [input, setInput] = useState('')
+  const [customPresets, setCustomPresets] = usePluginState<CustomPreset[]>('customPresets', [])
   /** 打开的文件：保存时默认写回这里 */
   const [file, setFile] = useState<string | null>(null)
   const [view, setView] = useState<OutputView>('result')
@@ -103,6 +108,7 @@ export function AiWriter() {
   const final = result === null ? null : rejected.length === 0 ? result : merged
 
   const creative = settings.mode === 'creative'
+  const customPreset = settings.preset === 'custom' ? (customPresets.find((p) => p.name === settings.customName) ?? null) : null
 
   const run = () => {
     if (generation.running) return
@@ -113,7 +119,14 @@ export function AiWriter() {
       setRejected([])
       setMerged(null)
       void generation.start(
-        { preset: settings.preset, text: input, lineLength: settings.lineLength, occasion: settings.occasion, model: model ?? undefined },
+        {
+          preset: settings.preset,
+          text: input,
+          lineLength: settings.lineLength,
+          occasion: settings.occasion,
+          instruction: customPreset?.instruction,
+          model: model ?? undefined,
+        },
         'create',
       )
       return
@@ -168,7 +181,7 @@ export function AiWriter() {
   const canRun =
     ready &&
     !generation.running &&
-    (creative ? settings.preset === 'blessing' || input.trim().length > 0 : input.trim().length > 0 && (settings.action !== 'custom' || settings.instruction.trim().length > 0))
+    (creative ? (settings.preset === 'custom' ? customPreset !== null : settings.preset === 'blessing' || input.trim().length > 0) : input.trim().length > 0 && (settings.action !== 'custom' || settings.instruction.trim().length > 0))
   const checks = creative ? (generation.result?.checks ?? []) : []
   const styled = settings.action === 'polish' || settings.action === 'rewrite'
   const reviewing = view === 'review' && diff !== null && !generation.running
@@ -207,7 +220,7 @@ export function AiWriter() {
                 </Button>
               ))}
             </div>
-            <p className="text-xs text-fg-muted">{t(`creative.hints.${settings.preset}`)}</p>
+            <p className="line-clamp-3 text-xs text-fg-muted">{customPreset ? customPreset.instruction : t(`creative.hints.${settings.preset}`)}</p>
             {settings.preset === 'acrostic' && (
               <SegmentedControl
                 size="sm"
@@ -220,6 +233,15 @@ export function AiWriter() {
                 aria-label={t('creative.lineLength')}
               />
             )}
+            <CustomPresets
+              presets={customPresets}
+              selected={settings.preset === 'custom' ? settings.customName : null}
+              onSelect={(customName) => update({ preset: 'custom', customName })}
+              onChange={(next) => {
+                setCustomPresets(next)
+                if (settings.preset === 'custom' && !next.some((p) => p.name === settings.customName)) update({ preset: 'acrostic', customName: null })
+              }}
+            />
             {settings.preset === 'blessing' && (
               <Select value={settings.occasion} onValueChange={(occasion) => update({ occasion })} options={OCCASIONS.map((value) => ({ value, label: t(`creative.occasions.${value}`) }))} />
             )}

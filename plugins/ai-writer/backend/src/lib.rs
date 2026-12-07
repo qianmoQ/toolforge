@@ -5,6 +5,7 @@
 mod creative;
 mod diff;
 mod engine;
+mod presets;
 mod prompt;
 mod tokenizer;
 
@@ -197,6 +198,8 @@ impl ToolPlugin for AiWriter {
         match function {
             "diff" => to_value(diff::diff(parse_args(args)?)?),
             "merge" => to_value(diff::merge(parse_args(args)?)?),
+            "presets_export" => to_value(presets::export(parse_args(args)?)?),
+            "presets_import" => to_value(presets::import(parse_args(args)?)?),
             other => Err(unknown_function(other)),
         }
     }
