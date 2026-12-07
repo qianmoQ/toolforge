@@ -18,3 +18,4 @@ tf-plugin-guest = { path = "../../../crates/tf-plugin-guest" }
 pulldown-cmark = { version = "0.13", default-features = false, features = ["html"] }
 pulldown-latex = "0.8"
 mermaid-rs-renderer = { version = "0.3", default-features = false }
+similar = "3"

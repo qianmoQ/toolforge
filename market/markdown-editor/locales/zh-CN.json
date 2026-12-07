@@ -8,7 +8,8 @@
     "更多菜单中的「导出长图」可把文档生成一张 PNG：可设宽度、边距、1x–3x 清晰度和主题，图表与公式渲染完成后才截取。",
     "预览由 Rust 渲染：原始 HTML 按文本显示，不安全的链接会被移除，打开任何来源的文档都是安全的。",
     "支持多标签页同时编辑多个文件；可配置间隔把修改自动保存到本地文件。",
-    "快捷键：⌘/Ctrl+S 保存，⌘/Ctrl+B 加粗，⌘/Ctrl+I 斜体，⌘/Ctrl+K 链接。把 .md 文件拖入窗口即可打开。"
+    "快捷键：⌘/Ctrl+S 保存，⌘/Ctrl+B 加粗，⌘/Ctrl+I 斜体，⌘/Ctrl+K 链接。把 .md 文件拖入窗口即可打开。",
+    "选中文字后点工具栏的「AI」可润色、纠错、改写、精简、扩写、摘要或翻译；结果与原文对比确认后再替换。模型由 AI 写作助手在本机运行（应用 0.2.6 起）。"
   ],
   "functions": {
     "render": "渲染 Markdown",
@@ -95,7 +96,19 @@
   "errors": {
     "md.too_large": "文档超过 {{limit}}",
     "md.bad_image": "图片数据无效",
-    "md.write_failed": "写入文件失败：{{detail}}"
+    "md.write_failed": "写入文件失败：{{detail}}",
+    "md.diff_too_long": "文字超过 {{max}} 字，无法对比",
+    "ai.empty": "选中的文字为空",
+    "ai.too_long": "选中的文字超过 {{max}} 字，请分段处理",
+    "ai.too_long_tokens": "选中的文字过长（超过 {{max}} 个词元），请分段处理",
+    "ai.no_language": "请在 AI 动作设置中选择翻译语言",
+    "ai.no_instruction": "请在 AI 动作设置中填写自定义指令",
+    "ai.instruction_too_long": "自定义指令不能超过 {{max}} 字",
+    "ai.no_model": "还没有下载 AI 模型",
+    "ai.unknown_model": "未知的模型：{{id}}",
+    "ai.model_invalid": "模型文件无法读取：{{detail}}",
+    "ai.inference_failed": "生成失败：{{detail}}",
+    "ai.empty_output": "模型没有生成内容，请重试"
   },
   "api": {
     "render": {
@@ -156,5 +169,63 @@
     "tooTall": "文档排版后高 {{height}} 像素，超出单张图片的尺寸上限，请调大宽度或分段导出",
     "failed": "生成长图失败：{{detail}}",
     "px": "px"
+  },
+  "ai": {
+    "menu": "AI",
+    "selectFirst": "请先选中要处理的文字",
+    "title": "AI {{action}}",
+    "hint": "由 AI 写作助手在本机生成，文字不离开本机；请核对结果后再替换。",
+    "actions": {
+      "polish": "润色",
+      "proofread": "纠错",
+      "rewrite": "改写",
+      "shorten": "精简",
+      "expand": "扩写",
+      "summarize": "摘要",
+      "translate": "翻译",
+      "custom": "自定义指令"
+    },
+    "languages": {
+      "Simplified Chinese": "简体中文",
+      "Traditional Chinese": "繁體中文",
+      "English": "英语",
+      "Japanese": "日语",
+      "Korean": "韩语",
+      "French": "法语",
+      "German": "德语",
+      "Spanish": "西班牙语",
+      "Russian": "俄语"
+    },
+    "stages": {
+      "ai": {
+        "load": "正在加载模型…",
+        "read": "正在阅读选中的文字…",
+        "write": "正在生成…"
+      }
+    },
+    "stop": "停止",
+    "retry": "重新生成",
+    "copy": "复制结果",
+    "insert": "插入到选区后",
+    "replace": "替换选区",
+    "close": "关闭",
+    "view": "显示方式",
+    "viewDiff": "对比",
+    "viewResult": "结果",
+    "changes": "删除 {{deleted}} 字，新增 {{inserted}} 字",
+    "truncated": "结果达到长度上限，可能不完整",
+    "cancelled": "已停止生成",
+    "changed": "选中的原文已被修改，请重新选择后再试",
+    "noModel": "还没有下载 AI 模型。模型在「AI 写作助手」中下载，下载后即可在这里使用。",
+    "openWriter": "打开 AI 写作助手",
+    "unavailable": "当前版本的 ToolForge 没有 AI 写作助手，请升级到 0.2.6 或更高版本。",
+    "settings": {
+      "menu": "设置 AI 动作…",
+      "title": "AI 动作",
+      "hint": "选择菜单中显示的动作；自定义指令填写后才会出现在菜单中。",
+      "language": "翻译为",
+      "instruction": "自定义指令",
+      "instructionPlaceholder": "例如：改成正式的商务语气"
+    }
   }
 }

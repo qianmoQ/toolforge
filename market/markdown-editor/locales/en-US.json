@@ -8,7 +8,8 @@
     "Export long image in the More menu turns the document into one PNG with adjustable width, margin, 1x–3x resolution and theme; diagrams and math are captured after they finish rendering.",
     "The preview is rendered in Rust. Raw HTML is shown as text and unsafe links are removed, so documents from anywhere are safe to open.",
     "Edit multiple files at once with tabs; changes can be auto-saved to disk on a configurable interval.",
-    "Shortcuts: ⌘/Ctrl+S save, ⌘/Ctrl+B bold, ⌘/Ctrl+I italic, ⌘/Ctrl+K link. Drop a .md file onto the window to open it."
+    "Shortcuts: ⌘/Ctrl+S save, ⌘/Ctrl+B bold, ⌘/Ctrl+I italic, ⌘/Ctrl+K link. Drop a .md file onto the window to open it.",
+    "Select text and choose AI in the toolbar to polish, proofread, rewrite, shorten, expand, summarize or translate it; compare the result with the original before replacing. A local model runs it through the AI Writing Assistant (app 0.2.6 and later)."
   ],
   "functions": {
     "render": "Render Markdown",
@@ -95,7 +96,19 @@
   "errors": {
     "md.too_large": "The document is larger than {{limit}}",
     "md.bad_image": "The image data is invalid",
-    "md.write_failed": "Failed to write the file: {{detail}}"
+    "md.write_failed": "Failed to write the file: {{detail}}",
+    "md.diff_too_long": "The text is longer than {{max}} characters and cannot be compared",
+    "ai.empty": "The selection is empty",
+    "ai.too_long": "The selection is longer than {{max}} characters; process it in parts",
+    "ai.too_long_tokens": "The selection is too long (over {{max}} tokens); process it in parts",
+    "ai.no_language": "Choose a target language in the AI action settings",
+    "ai.no_instruction": "Write a custom instruction in the AI action settings",
+    "ai.instruction_too_long": "The custom instruction can be at most {{max}} characters",
+    "ai.no_model": "No AI model is downloaded yet",
+    "ai.unknown_model": "Unknown model: {{id}}",
+    "ai.model_invalid": "The model file could not be read: {{detail}}",
+    "ai.inference_failed": "Generation failed: {{detail}}",
+    "ai.empty_output": "The model produced no text; try again"
   },
   "api": {
     "render": {
@@ -156,5 +169,63 @@
     "tooTall": "The document is {{height}} px tall, more than one image can hold. Use a wider width or export it in parts",
     "failed": "Could not create the image: {{detail}}",
     "px": "px"
+  },
+  "ai": {
+    "menu": "AI",
+    "selectFirst": "Select the text to process first",
+    "title": "AI: {{action}}",
+    "hint": "Generated on this computer by the AI Writing Assistant; your text never leaves it. Check the result before replacing.",
+    "actions": {
+      "polish": "Polish",
+      "proofread": "Proofread",
+      "rewrite": "Rewrite",
+      "shorten": "Shorten",
+      "expand": "Expand",
+      "summarize": "Summarize",
+      "translate": "Translate",
+      "custom": "Custom instruction"
+    },
+    "languages": {
+      "Simplified Chinese": "Simplified Chinese",
+      "Traditional Chinese": "Traditional Chinese",
+      "English": "English",
+      "Japanese": "Japanese",
+      "Korean": "Korean",
+      "French": "French",
+      "German": "German",
+      "Spanish": "Spanish",
+      "Russian": "Russian"
+    },
+    "stages": {
+      "ai": {
+        "load": "Loading the model…",
+        "read": "Reading the selection…",
+        "write": "Writing…"
+      }
+    },
+    "stop": "Stop",
+    "retry": "Generate again",
+    "copy": "Copy result",
+    "insert": "Insert after selection",
+    "replace": "Replace selection",
+    "close": "Close",
+    "view": "View",
+    "viewDiff": "Changes",
+    "viewResult": "Result",
+    "changes": "{{deleted}} characters removed, {{inserted}} added",
+    "truncated": "The result hit the length limit and may be incomplete",
+    "cancelled": "Generation stopped",
+    "changed": "The selected text has changed; select it again and retry",
+    "noModel": "No AI model is downloaded yet. Models are downloaded in the AI Writing Assistant; once one is there, you can use it here.",
+    "openWriter": "Open AI Writing Assistant",
+    "unavailable": "This version of ToolForge has no AI Writing Assistant. Update to 0.2.6 or later.",
+    "settings": {
+      "menu": "AI actions…",
+      "title": "AI actions",
+      "hint": "Choose which actions the menu shows; the custom instruction appears once you write one.",
+      "language": "Translate into",
+      "instruction": "Custom instruction",
+      "instructionPlaceholder": "For example: make it a formal business tone"
+    }
   }
 }

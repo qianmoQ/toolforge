@@ -19,6 +19,8 @@ import {
   ListOrdered,
   ListTodo,
   ListTree,
+  Settings2,
+  Sparkles,
   Minus,
   Save,
   SquareCode,
@@ -28,6 +30,8 @@ import {
   X,
 } from 'lucide-react'
 import { LongImageDialog } from './LongImageDialog'
+import { AiDialog, AiSettingsDialog, type AiJob } from './AiDialog'
+import { DEFAULT_AI_SETTINGS, aiSupported, checkAi, visibleActions, type AiAction, type AiSettings } from './ai'
 import type { AutoSaveMode, Draft, EditorStore, Heading as OutlineHeading, Rendered, ViewMode } from './types'
 import { AUTO_SAVE_MS } from './types'
 
@@ -95,6 +99,10 @@ export function MarkdownEditor() {
   const [pendingClose, setPendingClose] = useState<number | null>(null)
   const [busy, setBusy] = useState(false)
   const [longImageOpen, setLongImageOpen] = useState(false)
+  const [aiSettings, setAiSettings] = usePluginState<AiSettings>('ai', DEFAULT_AI_SETTINGS)
+  const [aiSettingsOpen, setAiSettingsOpen] = useState(false)
+  const [aiJob, setAiJob] = useState<AiJob | null>(null)
+  const aiJobs = useRef(0)
   /** 最近一次生成的目录（含锚点校验结果），随下次生成刷新 */
   const [tocOut, setTocOut] = useState<TocOut | null>(null)
 
@@ -265,6 +273,24 @@ export function MarkdownEditor() {
     if (saved && view !== 'preview') editor.current?.gotoLine(saved.line)
   }, [activeIndex, view])
 
+  /** 对选区运行 AI 动作：先查好模型是否可用，再打开内容完整的对话框 */
+  const runAi = async (action: AiAction) => {
+    const selection = editor.current?.getSelection?.()
+    if (!selection || !selection.text.trim()) {
+      toast.info(t('ai.selectFirst'))
+      return
+    }
+    const availability = await checkAi()
+    setAiJob({ id: ++aiJobs.current, action, availability, ...selection })
+  }
+
+  /** 写回编辑器：原文这段已被改动时放弃，避免覆盖新输入 */
+  const applyAi = (job: AiJob, text: string, mode: 'replace' | 'insert') => {
+    const handle = editor.current
+    if (!handle?.replaceRange) return false
+    return mode === 'replace' ? handle.replaceRange(job.from, job.to, text, job.text) : handle.replaceRange(job.from, job.to, `${job.text}\n\n${text}`, job.text)
+  }
+
   const format = {
     heading: () => editor.current?.toggleLinePrefix('## ', HEADING_PREFIX),
     bold: () => editor.current?.wrapSelection('**'),
@@ -365,6 +391,26 @@ export function MarkdownEditor() {
           <Tool label={t('format.codeBlock')} onClick={format.codeBlock} icon={<SquareCode />} />
           <Tool label={t('format.table')} onClick={format.table} icon={<Table />} />
           <Tool label={t('format.rule')} onClick={format.rule} icon={<Minus />} />
+          {aiSupported() && (
+            <DropdownMenu
+              trigger={
+                <Button size="sm" variant="ghost" aria-label={t('ai.menu')}>
+                  <Sparkles />
+                  {t('ai.menu')}
+                </Button>
+              }
+              placement="bottom-start"
+              items={[
+                ...visibleActions(aiSettings).map((action) => ({
+                  key: action,
+                  label: t(`ai.actions.${action}`),
+                  hint: action === 'translate' ? t(`ai.languages.${aiSettings.language}`) : undefined,
+                  onSelect: () => void runAi(action),
+                })),
+                { key: 'settings', label: t('ai.settings.menu'), icon: <Settings2 />, onSelect: () => setAiSettingsOpen(true) },
+              ]}
+            />
+          )}
         </div>
         <div className="ml-auto flex items-center gap-1.5">
           <Tooltip content={t('view.outline')}>
@@ -591,6 +637,8 @@ export function MarkdownEditor() {
           </>
         }
       />
+      <AiDialog job={aiJob} settings={aiSettings} onClose={() => setAiJob(null)} onApply={applyAi} />
+      <AiSettingsDialog open={aiSettingsOpen} settings={aiSettings} onOpenChange={setAiSettingsOpen} onChange={setAiSettings} />
       <LongImageDialog
         open={longImageOpen}
         onOpenChange={setLongImageOpen}
