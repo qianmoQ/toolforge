@@ -14,3 +14,4 @@ a8c6206be3e56e692e709c36f92c4245e5b632a8 function interface declarations are par
 2c172d8a6871ca3ca3d56847a97652ed1f618501 read_to_end is an additive helper that no published plugin calls, so their builds behave the same
 7d76e1b7e1c085de28892e6fda25faeb8efa18af the native file_size error code only affects unit tests, not WASM builds
 6b92ab9c80b28d1795aa6d28c264c88816d82f42 clipboard.writeImage is provided by the host at runtime; plugin packages do not bundle the UI SDK
+e27b735f90fb83fabdeff014e4b4d7b10c4ed267 host.openTool and host.resources are provided by the host at runtime; plugin packages do not bundle the UI SDK
