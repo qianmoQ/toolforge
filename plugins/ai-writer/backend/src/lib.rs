@@ -2,6 +2,7 @@
 //! 精简、扩写、摘要、翻译与自定义指令。模型作为资源按需下载，资源列表就是模型管理器；
 //! 文本不离开本机。其他工具（如 Markdown 编辑器）以任务方式调用 `generate`。
 
+mod creative;
 mod diff;
 mod engine;
 mod prompt;
@@ -29,6 +30,9 @@ const PARTIAL_INTERVAL: Duration = Duration::from_millis(250);
 #[serde(rename_all = "camelCase")]
 pub struct Output {
     pub text: String,
+    /// 创意写作的格式检查提示（藏头字、字数等）；加工文本时为空
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub checks: Vec<creative::Check>,
     pub model: String,
     pub prompt_tokens: usize,
     pub tokens: usize,
@@ -117,25 +121,24 @@ impl engine::Observer for TaskObserver<'_> {
     }
 }
 
-fn generate(engine: &engine::Engine, args: Value, ctx: &dyn TaskContext) -> PluginResult<Output> {
-    let request: prompt::Request = parse_args(args)?;
-    let built = prompt::build(&request)?;
-    let (model, path) = pick_model(request.model.as_deref(), ctx)?;
+/// 运行一次生成：选模型、加载、流式输出，返回去掉多余包装的文本
+fn run(
+    engine: &engine::Engine,
+    built: &prompt::Prompt,
+    model: Option<&str>,
+    max_new: impl Fn(usize) -> usize,
+    input: &str,
+    ctx: &dyn TaskContext,
+) -> PluginResult<Output> {
+    let (model, path) = pick_model(model, ctx)?;
     ctx.stage("ai.load");
     let observer = TaskObserver {
         ctx,
         last_partial: Cell::new(None),
         writing: Cell::new(false),
     };
-    let action = request.action;
-    let generation = engine.generate(
-        &model,
-        &path,
-        &built,
-        |input| prompt::max_new_tokens(action, input),
-        &observer,
-    )?;
-    let text = prompt::clean(&generation.text, &request.text);
+    let generation = engine.generate(&model, &path, built, max_new, &observer)?;
+    let text = prompt::clean(&generation.text, input);
     ctx.log(
         LogLevel::Info,
         "ai.done",
@@ -146,12 +149,43 @@ fn generate(engine: &engine::Engine, args: Value, ctx: &dyn TaskContext) -> Plug
     }
     Ok(Output {
         text,
+        checks: Vec::new(),
         model,
         prompt_tokens: generation.prompt_tokens,
         tokens: generation.tokens,
         elapsed_ms: generation.elapsed_ms,
         truncated: generation.truncated,
     })
+}
+
+fn generate(engine: &engine::Engine, args: Value, ctx: &dyn TaskContext) -> PluginResult<Output> {
+    let request: prompt::Request = parse_args(args)?;
+    let built = prompt::build(&request)?;
+    let action = request.action;
+    run(
+        engine,
+        &built,
+        request.model.as_deref(),
+        |input| prompt::max_new_tokens(action, input),
+        &request.text,
+        ctx,
+    )
+}
+
+fn create(engine: &engine::Engine, args: Value, ctx: &dyn TaskContext) -> PluginResult<Output> {
+    let request: creative::CreativeRequest = parse_args(args)?;
+    let (built, max_new) = creative::build(&request)?;
+    let mut output = run(
+        engine,
+        &built,
+        request.model.as_deref(),
+        |_| max_new,
+        "",
+        ctx,
+    )?;
+    output.text = creative::tidy(&request, &output.text);
+    output.checks = creative::verify(&request, &output.text);
+    Ok(output)
 }
 
 impl ToolPlugin for AiWriter {
@@ -170,6 +204,7 @@ impl ToolPlugin for AiWriter {
     fn run_task(&self, function: &str, args: Value, ctx: &dyn TaskContext) -> PluginResult<Value> {
         match function {
             "generate" => to_value(generate(&self.engine, args, ctx)?),
+            "create" => to_value(create(&self.engine, args, ctx)?),
             _ => self.call(function, args),
         }
     }

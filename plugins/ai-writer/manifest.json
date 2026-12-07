@@ -11,6 +11,7 @@
   "permissions": ["fs:user-selected", "clipboard:write", "network:resources"],
   "functions": {
     "generate": { "task": true, "interface": false },
+    "create": { "task": true, "interface": false },
     "diff": { "interface": false },
     "merge": { "interface": false }
   },

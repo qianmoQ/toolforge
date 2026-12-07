@@ -27,8 +27,52 @@ export interface GenerateRequest {
   model?: string
 }
 
+export type Preset = 'acrostic' | 'couplet' | 'blessing'
+export type Occasion =
+  | 'springFestival'
+  | 'newYear'
+  | 'lanternFestival'
+  | 'dragonBoat'
+  | 'midAutumn'
+  | 'birthday'
+  | 'wedding'
+  | 'teachersDay'
+  | 'graduation'
+  | 'housewarming'
+  | 'businessOpening'
+
+export const PRESETS: Preset[] = ['acrostic', 'couplet', 'blessing']
+export const OCCASIONS: Occasion[] = [
+  'springFestival',
+  'newYear',
+  'lanternFestival',
+  'dragonBoat',
+  'midAutumn',
+  'birthday',
+  'wedding',
+  'teachersDay',
+  'graduation',
+  'housewarming',
+  'businessOpening',
+]
+
+export interface CreateRequest {
+  preset: Preset
+  text: string
+  lineLength?: 5 | 7
+  occasion?: Occasion
+  model?: string
+}
+
+/** 创意写作结果的格式检查提示 */
+export interface Check {
+  code: string
+  params: Record<string, unknown>
+}
+
 export interface GenerateOutput {
   text: string
+  checks?: Check[]
   model: string
   promptTokens: number
   tokens: number
@@ -61,7 +105,7 @@ export function useGeneration() {
     [],
   )
 
-  const start = useCallback(async (request: GenerateRequest) => {
+  const start = useCallback(async (request: GenerateRequest | CreateRequest, fn: 'generate' | 'create' = 'generate') => {
     const mine = ++run.current
     setState({ ...IDLE, status: 'running' })
     const onEvent = (event: TaskEvent) => {
@@ -90,7 +134,7 @@ export function useGeneration() {
       })
     }
     try {
-      taskId.current = await startTask(AI_WRITER_ID, 'generate', request, onEvent)
+      taskId.current = await startTask(AI_WRITER_ID, fn, request, onEvent)
     } catch (error) {
       if (mine === run.current) setState({ ...IDLE, status: 'failed', error: toAppError(error) })
     }

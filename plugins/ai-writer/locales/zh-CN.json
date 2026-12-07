@@ -6,7 +6,8 @@
     "1.5B 模型效果更好，0.5B 模型更快、占用更少；都下载时默认使用 1.5B，可点击模型卡片切换。",
     "模型闲置 5 分钟后自动释放内存，下次使用时重新加载。",
     "小模型偶尔会出错或漏改，请核对结果后再使用。Markdown 编辑器等工具也会调用这里下载的模型。",
-    "结果可以逐处采纳：切换到「逐处采纳」，点击每处改动在采纳与保留原文之间切换。可以打开 .md / .txt 文件，处理后保存回去。"
+    "结果可以逐处采纳：切换到「逐处采纳」，点击每处改动在采纳与保留原文之间切换。可以打开 .md / .txt 文件，处理后保存回去。",
+    "创意写作提供藏头诗、对联与祝福语：生成后会检查藏头字、句数与字数并给出提示，格律仅供参考。"
   ],
   "model": {
     "title": "模型",
@@ -108,7 +109,13 @@
     "ai.model_invalid": "模型文件无法读取：{{detail}}",
     "ai.inference_failed": "生成失败：{{detail}}",
     "ai.empty_output": "模型没有生成内容，请重试",
-    "ai.diff_too_long": "文本超过 {{max}} 字，无法对比"
+    "ai.diff_too_long": "文本超过 {{max}} 字，无法对比",
+    "ai.creative_empty": "请先输入内容",
+    "ai.acrostic_invalid": "藏头字需要 {{min}}–{{max}} 个汉字",
+    "ai.acrostic_length_invalid": "每句只能是五言或七言",
+    "ai.couplet_too_long": "上联不能超过 {{max}} 字",
+    "ai.no_occasion": "请选择祝福的场合",
+    "ai.details_too_long": "补充信息不能超过 {{max}} 字"
   },
   "styles": {
     "none": "保持原有语气",
@@ -128,5 +135,59 @@
     "acceptAll": "全部采纳",
     "rejectAll": "全部保留原文",
     "hint": "已采纳 {{accepted}} / {{total}} 处改动，点击改动可切换；复制、保存与「作为原文」都使用采纳后的文本"
+  },
+  "mode": {
+    "label": "模式",
+    "edit": "文本加工",
+    "creative": "创意写作"
+  },
+  "creative": {
+    "title": "创意写作",
+    "presets": {
+      "acrostic": "藏头诗",
+      "couplet": "对联",
+      "blessing": "祝福语"
+    },
+    "hints": {
+      "acrostic": "输入 2–8 个字，每句诗依次以这些字开头",
+      "couplet": "输入上联，生成下联与四字横批",
+      "blessing": "选择场合，可补充对象、称呼等信息"
+    },
+    "inputs": {
+      "acrostic": "藏头字",
+      "couplet": "上联",
+      "blessing": "补充信息（可选）"
+    },
+    "placeholders": {
+      "acrostic": "例如：新年快乐",
+      "couplet": "例如：春回大地千山秀",
+      "blessing": "例如：给爸妈，祝身体健康"
+    },
+    "five": "五言",
+    "seven": "七言",
+    "lineLength": "每句字数",
+    "occasions": {
+      "springFestival": "春节",
+      "newYear": "元旦",
+      "lanternFestival": "元宵节",
+      "dragonBoat": "端午节",
+      "midAutumn": "中秋节",
+      "birthday": "生日",
+      "wedding": "婚礼",
+      "teachersDay": "教师节",
+      "graduation": "毕业",
+      "housewarming": "乔迁",
+      "businessOpening": "开业"
+    },
+    "again": "再写一个",
+    "footer": "每次生成结果不同，可多写几个挑选",
+    "notice": "AI 生成，格律仅供参考"
+  },
+  "checks": {
+    "acrostic_lines": "应为 {{expected}} 句，实际 {{actual}} 句",
+    "acrostic_head": "第 {{line}} 句没有以「{{expected}}」开头",
+    "acrostic_length": "第 {{line}} 句应为 {{expected}} 字，实际 {{actual}} 字",
+    "couplet_format": "没有找到「下联：」",
+    "couplet_length": "下联应为 {{expected}} 字，实际 {{actual}} 字"
   }
 }

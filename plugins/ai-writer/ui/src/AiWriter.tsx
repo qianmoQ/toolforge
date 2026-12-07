@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Button, CodeEditor, Input, Panel, Progress, SegmentedControl, Select, Spinner, Switch, toast } from '@toolforge/ui'
 import { CopyButton, ResourceItem, host, useLaunchInput, usePlugin, usePluginState, useResources } from '@toolforge/plugin-ui-sdk'
-import { ArrowLeftRight, Brain, CheckCheck, FolderOpen, PenLine, Save, Sparkles, Square, Undo2, Wand2 } from 'lucide-react'
+import { ArrowLeftRight, Brain, CheckCheck, Feather, FolderOpen, PenLine, Save, Sparkles, Square, TriangleAlert, Undo2, Wand2 } from 'lucide-react'
 import { ChangeReview, type DiffOut } from './ChangeReview'
-import { ACTIONS, LANGUAGES, STYLES, SUMMARY_MODES, useGeneration, type Action, type Style, type SummaryMode } from './useGeneration'
+import { ACTIONS, LANGUAGES, OCCASIONS, PRESETS, STYLES, SUMMARY_MODES, useGeneration, type Action, type Occasion, type Preset, type Style, type SummaryMode } from './useGeneration'
 
 const MODELS = ['qwen2.5-1.5b-instruct', 'qwen2.5-0.5b-instruct'] as const
 const TEXT_FILES = [{ name: 'Markdown / Text', extensions: ['md', 'markdown', 'txt'] }]
@@ -17,9 +17,26 @@ interface Settings {
   style: Style | 'none'
   summary: SummaryMode
   model: string | null
+  /** 文本加工或中文创意写作 */
+  mode: 'edit' | 'creative'
+  preset: Preset
+  lineLength: 5 | 7
+  occasion: Occasion
 }
 
-const DEFAULTS: Settings = { action: 'polish', language: 'English', instruction: '', markdown: false, style: 'none', summary: 'paragraph', model: null }
+const DEFAULTS: Settings = {
+  action: 'polish',
+  language: 'English',
+  instruction: '',
+  markdown: false,
+  style: 'none',
+  summary: 'paragraph',
+  model: null,
+  mode: 'edit',
+  preset: 'acrostic',
+  lineLength: 7,
+  occasion: 'springFestival',
+}
 
 type OutputView = 'result' | 'review'
 
@@ -60,7 +77,7 @@ export function AiWriter() {
 
   // 结果出来后计算对比
   useEffect(() => {
-    if (result === null) return
+    if (result === null || !source) return
     let alive = true
     call<DiffOut>('diff', { before: source, after: result })
       .then((out) => alive && setDiff(out))
@@ -85,8 +102,23 @@ export function AiWriter() {
   /** 采纳后的最终文本 */
   const final = result === null ? null : rejected.length === 0 ? result : merged
 
+  const creative = settings.mode === 'creative'
+
   const run = () => {
-    if (!input.trim() || generation.running) return
+    if (generation.running) return
+    setView('result')
+    if (creative) {
+      setSource('')
+      setDiff(null)
+      setRejected([])
+      setMerged(null)
+      void generation.start(
+        { preset: settings.preset, text: input, lineLength: settings.lineLength, occasion: settings.occasion, model: model ?? undefined },
+        'create',
+      )
+      return
+    }
+    if (!input.trim()) return
     setSource(input)
     setDiff(null)
     setRejected([])
@@ -133,7 +165,11 @@ export function AiWriter() {
 
   const output = generation.running ? generation.partial : (final ?? '')
   const progress = generation.progress && generation.progress.total > 0 ? (generation.progress.done / generation.progress.total) * 100 : null
-  const canRun = ready && input.trim().length > 0 && !generation.running && (settings.action !== 'custom' || settings.instruction.trim().length > 0)
+  const canRun =
+    ready &&
+    !generation.running &&
+    (creative ? settings.preset === 'blessing' || input.trim().length > 0 : input.trim().length > 0 && (settings.action !== 'custom' || settings.instruction.trim().length > 0))
+  const checks = creative ? (generation.result?.checks ?? []) : []
   const styled = settings.action === 'polish' || settings.action === 'rewrite'
   const reviewing = view === 'review' && diff !== null && !generation.running
 
@@ -152,58 +188,98 @@ export function AiWriter() {
           ))}
           <p className="text-[11px] text-fg-subtle">{t('model.hint')}</p>
         </Panel>
-        <Panel icon={<Wand2 />} title={t('action.title')} className="shrink-0" bodyClassName="space-y-3 p-3">
-          <div className="grid grid-cols-2 gap-1.5">
-            {ACTIONS.map((action) => (
-              <Button key={action} size="sm" variant={settings.action === action ? 'primary' : 'outline'} onClick={() => update({ action })}>
-                {t(`actions.${action}`)}
-              </Button>
-            ))}
-          </div>
-          <p className="text-xs text-fg-muted">{t(`actionHints.${settings.action}`)}</p>
-          {styled && (
-            <Select
-              value={settings.style}
-              onValueChange={(style) => update({ style })}
-              options={[{ value: 'none' as const, label: t('styles.none') }, ...STYLES.map((value) => ({ value, label: t(`styles.${value}`) }))]}
-            />
-          )}
-          {settings.action === 'summarize' && (
-            <SegmentedControl
-              size="sm"
-              value={settings.summary}
-              onValueChange={(summary) => update({ summary })}
-              options={SUMMARY_MODES.map((value) => ({ value, label: t(`summary.${value}`) }))}
-              aria-label={t('summary.label')}
-            />
-          )}
-          {settings.action === 'translate' && (
-            <Select
-              value={settings.language}
-              onValueChange={(language) => update({ language })}
-              options={LANGUAGES.map((value) => ({ value, label: t(`languages.${value}`) }))}
-            />
-          )}
-          {settings.action === 'custom' && (
-            <Input value={settings.instruction} onChange={(e) => update({ instruction: e.target.value })} placeholder={t('action.instruction')} aria-label={t('action.instruction')} maxLength={500} />
-          )}
-          <label className="flex items-center justify-between gap-2 text-[13px] text-fg">
-            {t('action.markdown')}
-            <Switch checked={settings.markdown} onCheckedChange={(markdown) => update({ markdown })} aria-label={t('action.markdown')} />
-          </label>
-        </Panel>
+        <SegmentedControl
+          value={settings.mode}
+          onValueChange={(mode) => update({ mode })}
+          options={[
+            { value: 'edit', label: t('mode.edit') },
+            { value: 'creative', label: t('mode.creative') },
+          ]}
+          aria-label={t('mode.label')}
+          className="shrink-0"
+        />
+        {creative ? (
+          <Panel icon={<Feather />} title={t('creative.title')} className="shrink-0" bodyClassName="space-y-3 p-3">
+            <div className="grid grid-cols-3 gap-1.5">
+              {PRESETS.map((preset) => (
+                <Button key={preset} size="sm" variant={settings.preset === preset ? 'primary' : 'outline'} onClick={() => update({ preset })}>
+                  {t(`creative.presets.${preset}`)}
+                </Button>
+              ))}
+            </div>
+            <p className="text-xs text-fg-muted">{t(`creative.hints.${settings.preset}`)}</p>
+            {settings.preset === 'acrostic' && (
+              <SegmentedControl
+                size="sm"
+                value={String(settings.lineLength)}
+                onValueChange={(value) => update({ lineLength: value === '5' ? 5 : 7 })}
+                options={[
+                  { value: '5', label: t('creative.five') },
+                  { value: '7', label: t('creative.seven') },
+                ]}
+                aria-label={t('creative.lineLength')}
+              />
+            )}
+            {settings.preset === 'blessing' && (
+              <Select value={settings.occasion} onValueChange={(occasion) => update({ occasion })} options={OCCASIONS.map((value) => ({ value, label: t(`creative.occasions.${value}`) }))} />
+            )}
+          </Panel>
+        ) : (
+          <Panel icon={<Wand2 />} title={t('action.title')} className="shrink-0" bodyClassName="space-y-3 p-3">
+            <div className="grid grid-cols-2 gap-1.5">
+              {ACTIONS.map((action) => (
+                <Button key={action} size="sm" variant={settings.action === action ? 'primary' : 'outline'} onClick={() => update({ action })}>
+                  {t(`actions.${action}`)}
+                </Button>
+              ))}
+            </div>
+            <p className="text-xs text-fg-muted">{t(`actionHints.${settings.action}`)}</p>
+            {styled && (
+              <Select
+                value={settings.style}
+                onValueChange={(style) => update({ style })}
+                options={[{ value: 'none' as const, label: t('styles.none') }, ...STYLES.map((value) => ({ value, label: t(`styles.${value}`) }))]}
+              />
+            )}
+            {settings.action === 'summarize' && (
+              <SegmentedControl
+                size="sm"
+                value={settings.summary}
+                onValueChange={(summary) => update({ summary })}
+                options={SUMMARY_MODES.map((value) => ({ value, label: t(`summary.${value}`) }))}
+                aria-label={t('summary.label')}
+              />
+            )}
+            {settings.action === 'translate' && (
+              <Select
+                value={settings.language}
+                onValueChange={(language) => update({ language })}
+                options={LANGUAGES.map((value) => ({ value, label: t(`languages.${value}`) }))}
+              />
+            )}
+            {settings.action === 'custom' && (
+              <Input value={settings.instruction} onChange={(e) => update({ instruction: e.target.value })} placeholder={t('action.instruction')} aria-label={t('action.instruction')} maxLength={500} />
+            )}
+            <label className="flex items-center justify-between gap-2 text-[13px] text-fg">
+              {t('action.markdown')}
+              <Switch checked={settings.markdown} onCheckedChange={(markdown) => update({ markdown })} aria-label={t('action.markdown')} />
+            </label>
+          </Panel>
+        )}
       </div>
       <div className="grid min-h-0 grid-rows-2 gap-3">
         <Panel
           icon={<PenLine />}
-          title={file ? baseName(file) : t('input.title')}
+          title={creative ? t(`creative.inputs.${settings.preset}`) : file ? baseName(file) : t('input.title')}
           extra={<span className="text-xs text-fg-subtle">{t('input.count', { count: input.length })}</span>}
           actions={
             <>
-              <Button size="sm" onClick={() => void openFile()} disabled={generation.running}>
-                <FolderOpen />
-                {t('input.open')}
-              </Button>
+              {!creative && (
+                <Button size="sm" onClick={() => void openFile()} disabled={generation.running}>
+                  <FolderOpen />
+                  {t('input.open')}
+                </Button>
+              )}
               {generation.running ? (
                 <Button size="sm" onClick={generation.cancel}>
                   <Square />
@@ -212,14 +288,14 @@ export function AiWriter() {
               ) : (
                 <Button size="sm" variant="primary" disabled={!canRun} onClick={run}>
                   <Sparkles />
-                  {t('run.start')}
+                  {creative && generation.result ? t('creative.again') : t('run.start')}
                 </Button>
               )}
             </>
           }
-          footer={!ready ? <span className="text-warning">{t('model.needed')}</span> : <span>{t('input.footer')}</span>}
+          footer={!ready ? <span className="text-warning">{t('model.needed')}</span> : <span>{creative ? t('creative.footer') : t('input.footer')}</span>}
         >
-          <CodeEditor value={input} onChange={setInput} language={settings.markdown ? 'markdown' : 'text'} lineWrapping placeholder={t('input.placeholder')} aria-label={t('input.title')} />
+          <CodeEditor value={input} onChange={setInput} language={settings.markdown ? 'markdown' : 'text'} lineWrapping placeholder={creative ? t(`creative.placeholders.${settings.preset}`) : t('input.placeholder')} aria-label={t('input.title')} />
         </Panel>
         <Panel
           icon={<Sparkles />}
@@ -232,16 +308,18 @@ export function AiWriter() {
               </span>
             ) : generation.result ? (
               <span className="flex items-center gap-2">
-                <SegmentedControl
-                  size="sm"
-                  value={view}
-                  onValueChange={setView}
-                  options={[
-                    { value: 'result', label: t('output.viewResult') },
-                    { value: 'review', label: t('output.viewReview', { count: diff?.changes ?? 0 }) },
-                  ]}
-                  aria-label={t('output.view')}
-                />
+                {!creative && (
+                  <SegmentedControl
+                    size="sm"
+                    value={view}
+                    onValueChange={setView}
+                    options={[
+                      { value: 'result', label: t('output.viewResult') },
+                      { value: 'review', label: t('output.viewReview', { count: diff?.changes ?? 0 }) },
+                    ]}
+                    aria-label={t('output.view')}
+                  />
+                )}
                 <span className="text-xs text-fg-subtle">
                   {t('output.stats', { tokens: generation.result.tokens, seconds: (generation.result.elapsedMs / 1000).toFixed(1) })}
                   {generation.result.truncated && ` · ${t('output.truncated')}`}
@@ -276,6 +354,16 @@ export function AiWriter() {
               <Progress value={generation.stage === 'ai.load' ? null : progress} />
             ) : reviewing ? (
               <span>{t('review.hint', { accepted: (diff?.changes ?? 0) - rejected.length, total: diff?.changes ?? 0 })}</span>
+            ) : creative && generation.result ? (
+              <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span>{t('creative.notice')}</span>
+                {checks.map((check, index) => (
+                  <span key={index} className="inline-flex items-center gap-1 text-warning">
+                    <TriangleAlert className="size-3" />
+                    {t(`checks.${check.code}`, check.params)}
+                  </span>
+                ))}
+              </span>
             ) : undefined
           }
         >

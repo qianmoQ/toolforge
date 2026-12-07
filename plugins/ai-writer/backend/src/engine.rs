@@ -126,6 +126,13 @@ pub struct Generation {
     pub truncated: bool,
 }
 
+/// 每次生成换一个随机种子：创意写作重新生成时能得到不同的结果
+fn seed() -> u64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(42, |d| d.as_nanos() as u64)
+}
+
 fn now_secs() -> u64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -228,12 +235,11 @@ fn run(
     }
     let mut logits = logits.ok_or_else(|| failed("empty prompt"))?;
 
-    // 低温采样：结果稳定，又不至于原样复读
     let mut sampler = LogitsProcessor::from_sampling(
-        42,
+        seed(),
         Sampling::TopP {
             p: 0.9,
-            temperature: 0.3,
+            temperature: prompt.temperature,
         },
     );
     let mut generated: Vec<u32> = Vec::new();

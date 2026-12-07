@@ -79,7 +79,12 @@ pub struct Request {
 pub struct Prompt {
     pub system: String,
     pub user: String,
+    /// 采样温度：加工文本用低温，创意写作用较高温度
+    pub temperature: f64,
 }
+
+/// 加工文本的采样温度：结果稳定，又不至于原样复读
+pub const EDIT_TEMPERATURE: f64 = 0.3;
 
 fn task(request: &Request) -> PluginResult<String> {
     let base = base_task(request)?;
@@ -140,6 +145,7 @@ pub fn build(request: &Request) -> PluginResult<Prompt> {
     Ok(Prompt {
         system,
         user: format!("{}\n\n{text}", task(request)?),
+        temperature: EDIT_TEMPERATURE,
     })
 }
 

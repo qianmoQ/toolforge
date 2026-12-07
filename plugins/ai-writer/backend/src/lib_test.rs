@@ -121,6 +121,24 @@ fn validates_requests_before_loading_a_model() {
     );
 }
 
+#[test]
+fn validates_creative_requests_before_loading_a_model() {
+    let tool = AiWriter::default();
+    let ctx = with(&[]);
+    let error = tool
+        .run_task("create", json!({ "preset": "acrostic", "text": "" }), &ctx)
+        .unwrap_err();
+    assert_eq!(error.code, "ai.creative_empty");
+    let error = tool
+        .run_task(
+            "create",
+            json!({ "preset": "blessing", "occasion": "birthday" }),
+            &ctx,
+        )
+        .unwrap_err();
+    assert_eq!(error.code, "ai.no_model");
+}
+
 /// 用真实模型跑一遍：`TF_AI_MODEL=/path/to/qwen2.5-0.5b-instruct-q4_k_m.gguf cargo test -p tfp-ai-writer -- --ignored`
 #[test]
 #[ignore = "needs a downloaded model"]
@@ -147,6 +165,23 @@ fn generates_with_a_real_model() {
         eprintln!("{output}");
         assert!(text.to_lowercase().contains(check), "{text}");
     }
+    let poem: Value = tool
+        .run_task(
+            "create",
+            json!({ "preset": "acrostic", "text": "新年快乐", "lineLength": 7 }),
+            &ctx,
+        )
+        .unwrap();
+    eprintln!("{poem}");
+    assert!(!poem["text"].as_str().unwrap().is_empty());
+    let couplet: Value = tool
+        .run_task(
+            "create",
+            json!({ "preset": "couplet", "text": "春回大地千山秀" }),
+            &ctx,
+        )
+        .unwrap();
+    eprintln!("{couplet}");
     let stages = ctx.stages.lock().unwrap();
     assert_eq!(stages.first().map(String::as_str), Some("ai.load"));
     assert!(stages.contains(&"ai.write".to_owned()));

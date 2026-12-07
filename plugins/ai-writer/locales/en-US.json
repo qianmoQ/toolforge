@@ -6,7 +6,8 @@
     "The 1.5B model gives better results, the 0.5B model is faster and lighter. With both downloaded, 1.5B is used by default; click a model card to switch.",
     "The model is released from memory after 5 idle minutes and loaded again when needed.",
     "Small models sometimes make mistakes or miss things, so check the result before using it. Tools such as the Markdown editor also use the models downloaded here.",
-    "Review the result change by change: switch to Review and click each change to accept it or keep the original. Open a .md or .txt file and save the processed text back."
+    "Review the result change by change: switch to Review and click each change to accept it or keep the original. Open a .md or .txt file and save the processed text back.",
+    "Creative writing offers Chinese acrostic poems, couplets and greetings; results are checked for head characters, line count and length, and meter is for reference only."
   ],
   "model": {
     "title": "Models",
@@ -110,7 +111,13 @@
     "ai.model_invalid": "The model file could not be read: {{detail}}",
     "ai.inference_failed": "Generation failed: {{detail}}",
     "ai.empty_output": "The model produced no text; try again",
-    "ai.diff_too_long": "The text is longer than {{max}} characters and cannot be compared"
+    "ai.diff_too_long": "The text is longer than {{max}} characters and cannot be compared",
+    "ai.creative_empty": "Enter some text first",
+    "ai.acrostic_invalid": "Head characters must be {{min}} to {{max}} Chinese characters",
+    "ai.acrostic_length_invalid": "Lines can only have 5 or 7 characters",
+    "ai.couplet_too_long": "The first line can be at most {{max}} characters",
+    "ai.no_occasion": "Choose an occasion",
+    "ai.details_too_long": "Details can be at most {{max}} characters"
   },
   "styles": {
     "none": "Keep the original tone",
@@ -130,5 +137,59 @@
     "acceptAll": "Accept all",
     "rejectAll": "Keep all original",
     "hint": "{{accepted}} of {{total}} changes accepted; click a change to switch. Copy, Save and Use as original use the accepted text"
+  },
+  "mode": {
+    "label": "Mode",
+    "edit": "Edit text",
+    "creative": "Creative"
+  },
+  "creative": {
+    "title": "Chinese creative writing",
+    "presets": {
+      "acrostic": "Acrostic",
+      "couplet": "Couplet",
+      "blessing": "Greetings"
+    },
+    "hints": {
+      "acrostic": "Enter 2 to 8 Chinese characters; each line of the poem starts with one of them in order",
+      "couplet": "Enter the first line to get the second line and a four-character horizontal scroll",
+      "blessing": "Choose the occasion and optionally add who it is for"
+    },
+    "inputs": {
+      "acrostic": "Head characters",
+      "couplet": "First line",
+      "blessing": "Details (optional)"
+    },
+    "placeholders": {
+      "acrostic": "For example: 新年快乐",
+      "couplet": "For example: 春回大地千山秀",
+      "blessing": "For example: for my parents, wishing them good health"
+    },
+    "five": "5 characters",
+    "seven": "7 characters",
+    "lineLength": "Characters per line",
+    "occasions": {
+      "springFestival": "Spring Festival",
+      "newYear": "New Year's Day",
+      "lanternFestival": "Lantern Festival",
+      "dragonBoat": "Dragon Boat Festival",
+      "midAutumn": "Mid-Autumn Festival",
+      "birthday": "Birthday",
+      "wedding": "Wedding",
+      "teachersDay": "Teachers' Day",
+      "graduation": "Graduation",
+      "housewarming": "Housewarming",
+      "businessOpening": "Business opening"
+    },
+    "again": "Write another",
+    "footer": "Each run gives a different result, so write a few and pick one",
+    "notice": "AI generated; meter and tones are for reference only"
+  },
+  "checks": {
+    "acrostic_lines": "Expected {{expected}} lines, got {{actual}}",
+    "acrostic_head": "Line {{line}} does not start with 「{{expected}}」",
+    "acrostic_length": "Line {{line}} should have {{expected}} characters, has {{actual}}",
+    "couplet_format": "No line starting with 下联 was found",
+    "couplet_length": "The second line should have {{expected}} characters, has {{actual}}"
   }
 }
