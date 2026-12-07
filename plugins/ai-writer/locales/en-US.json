@@ -5,7 +5,8 @@
     "The model runs locally (Qwen2.5 Instruct, Apache-2.0). Download one on the left before first use; text is never sent to any server.",
     "The 1.5B model gives better results, the 0.5B model is faster and lighter. With both downloaded, 1.5B is used by default; click a model card to switch.",
     "The model is released from memory after 5 idle minutes and loaded again when needed.",
-    "Small models sometimes make mistakes or miss things, so check the result before using it. Tools such as the Markdown editor also use the models downloaded here."
+    "Small models sometimes make mistakes or miss things, so check the result before using it. Tools such as the Markdown editor also use the models downloaded here.",
+    "Review the result change by change: switch to Review and click each change to accept it or keep the original. Open a .md or .txt file and save the processed text back."
   ],
   "model": {
     "title": "Models",
@@ -63,7 +64,8 @@
     "count_one": "{{count}} character",
     "count_other": "{{count}} characters",
     "placeholder": "Paste or type the text to process…",
-    "footer": "Up to 12,000 characters at a time"
+    "footer": "Up to 12,000 characters at a time",
+    "open": "Open file"
   },
   "run": {
     "start": "Start",
@@ -74,7 +76,13 @@
     "stats": "{{tokens}} tokens in {{seconds}} s",
     "truncated": "length limit reached",
     "useAsInput": "Use as original",
-    "placeholder": "The result appears here"
+    "placeholder": "The result appears here",
+    "save": "Save…",
+    "saved": "Saved to {{name}}",
+    "view": "View",
+    "viewResult": "Result",
+    "viewReview_one": "Review {{count}} change",
+    "viewReview_other": "Review {{count}} changes"
   },
   "stages": {
     "ai": {
@@ -101,6 +109,26 @@
     "ai.unknown_model": "Unknown model: {{id}}",
     "ai.model_invalid": "The model file could not be read: {{detail}}",
     "ai.inference_failed": "Generation failed: {{detail}}",
-    "ai.empty_output": "The model produced no text; try again"
+    "ai.empty_output": "The model produced no text; try again",
+    "ai.diff_too_long": "The text is longer than {{max}} characters and cannot be compared"
+  },
+  "styles": {
+    "none": "Keep the original tone",
+    "formal": "Formal",
+    "concise": "Concise",
+    "casual": "Casual"
+  },
+  "summary": {
+    "label": "Summary form",
+    "paragraph": "Paragraph",
+    "points": "Key points",
+    "oneLine": "One sentence"
+  },
+  "review": {
+    "accept": "Click to accept this change",
+    "reject": "Click to keep the original",
+    "acceptAll": "Accept all",
+    "rejectAll": "Keep all original",
+    "hint": "{{accepted}} of {{total}} changes accepted; click a change to switch. Copy, Save and Use as original use the accepted text"
   }
 }

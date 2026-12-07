@@ -5,7 +5,8 @@
     "模型在本机运行（Qwen2.5 Instruct，Apache-2.0 许可），首次使用前在左侧下载；文本不会发送到任何服务器。",
     "1.5B 模型效果更好，0.5B 模型更快、占用更少；都下载时默认使用 1.5B，可点击模型卡片切换。",
     "模型闲置 5 分钟后自动释放内存，下次使用时重新加载。",
-    "小模型偶尔会出错或漏改，请核对结果后再使用。Markdown 编辑器等工具也会调用这里下载的模型。"
+    "小模型偶尔会出错或漏改，请核对结果后再使用。Markdown 编辑器等工具也会调用这里下载的模型。",
+    "结果可以逐处采纳：切换到「逐处采纳」，点击每处改动在采纳与保留原文之间切换。可以打开 .md / .txt 文件，处理后保存回去。"
   ],
   "model": {
     "title": "模型",
@@ -62,7 +63,8 @@
     "title": "原文",
     "count": "{{count}} 字",
     "placeholder": "粘贴或输入要处理的文本…",
-    "footer": "单次最多 12000 字"
+    "footer": "单次最多 12000 字",
+    "open": "打开文件"
   },
   "run": {
     "start": "开始",
@@ -73,7 +75,12 @@
     "stats": "生成 {{tokens}} 个词元，用时 {{seconds}} 秒",
     "truncated": "已达长度上限",
     "useAsInput": "作为原文",
-    "placeholder": "结果会显示在这里"
+    "placeholder": "结果会显示在这里",
+    "save": "保存…",
+    "saved": "已保存到 {{name}}",
+    "view": "显示方式",
+    "viewResult": "结果",
+    "viewReview": "逐处采纳（{{count}}）"
   },
   "stages": {
     "ai": {
@@ -100,6 +107,26 @@
     "ai.unknown_model": "未知的模型：{{id}}",
     "ai.model_invalid": "模型文件无法读取：{{detail}}",
     "ai.inference_failed": "生成失败：{{detail}}",
-    "ai.empty_output": "模型没有生成内容，请重试"
+    "ai.empty_output": "模型没有生成内容，请重试",
+    "ai.diff_too_long": "文本超过 {{max}} 字，无法对比"
+  },
+  "styles": {
+    "none": "保持原有语气",
+    "formal": "正式",
+    "concise": "简洁",
+    "casual": "口语化"
+  },
+  "summary": {
+    "label": "摘要形式",
+    "paragraph": "一段话",
+    "points": "要点",
+    "oneLine": "一句话"
+  },
+  "review": {
+    "accept": "点击采纳这处改动",
+    "reject": "点击保留原文",
+    "acceptAll": "全部采纳",
+    "rejectAll": "全部保留原文",
+    "hint": "已采纳 {{accepted}} / {{total}} 处改动，点击改动可切换；复制、保存与「作为原文」都使用采纳后的文本"
   }
 }

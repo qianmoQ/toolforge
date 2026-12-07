@@ -11239,6 +11239,7 @@ dependencies = [
  "fancy-regex 0.19.2",
  "serde",
  "serde_json",
+ "similar",
  "tf-plugin-api",
 ]
 

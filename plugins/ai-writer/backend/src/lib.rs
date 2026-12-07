@@ -2,6 +2,7 @@
 //! 精简、扩写、摘要、翻译与自定义指令。模型作为资源按需下载，资源列表就是模型管理器；
 //! 文本不离开本机。其他工具（如 Markdown 编辑器）以任务方式调用 `generate`。
 
+mod diff;
 mod engine;
 mod prompt;
 mod tokenizer;
@@ -158,8 +159,12 @@ impl ToolPlugin for AiWriter {
         &self.manifest
     }
 
-    fn call(&self, function: &str, _args: Value) -> PluginResult<Value> {
-        Err(unknown_function(function))
+    fn call(&self, function: &str, args: Value) -> PluginResult<Value> {
+        match function {
+            "diff" => to_value(diff::diff(parse_args(args)?)?),
+            "merge" => to_value(diff::merge(parse_args(args)?)?),
+            other => Err(unknown_function(other)),
+        }
     }
 
     fn run_task(&self, function: &str, args: Value, ctx: &dyn TaskContext) -> PluginResult<Value> {

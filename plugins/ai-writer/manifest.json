@@ -8,9 +8,11 @@
   "accent": "purple",
   "locales": ["zh-CN", "en-US"],
   "minAppVersion": "0.2.6",
-  "permissions": ["clipboard:write", "network:resources"],
+  "permissions": ["fs:user-selected", "clipboard:write", "network:resources"],
   "functions": {
-    "generate": { "task": true, "interface": false }
+    "generate": { "task": true, "interface": false },
+    "diff": { "interface": false },
+    "merge": { "interface": false }
   },
   "sensitive": false,
   "resources": [

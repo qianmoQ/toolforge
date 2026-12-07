@@ -10,12 +10,20 @@ export const ACTIONS: Action[] = ['polish', 'proofread', 'rewrite', 'shorten', '
 /** 翻译目标语言：值直接交给模型，显示名走翻译 */
 export const LANGUAGES = ['Simplified Chinese', 'Traditional Chinese', 'English', 'Japanese', 'Korean', 'French', 'German', 'Spanish', 'Russian'] as const
 
+export type Style = 'formal' | 'concise' | 'casual'
+export type SummaryMode = 'paragraph' | 'points' | 'oneLine'
+
+export const STYLES: Style[] = ['formal', 'concise', 'casual']
+export const SUMMARY_MODES: SummaryMode[] = ['paragraph', 'points', 'oneLine']
+
 export interface GenerateRequest {
   action: Action
   text: string
   language?: string
   instruction?: string
   markdown?: boolean
+  style?: Style
+  summary?: SummaryMode
   model?: string
 }
 

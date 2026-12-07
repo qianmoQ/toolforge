@@ -7,6 +7,8 @@ fn request(action: Action, text: &str) -> Request {
         language: None,
         instruction: None,
         markdown: false,
+        style: None,
+        summary: None,
         model: None,
     }
 }
@@ -50,6 +52,7 @@ fn rejects_empty_and_oversized_input() {
 #[test]
 fn output_budgets_follow_the_action() {
     assert_eq!(max_new_tokens(Action::Summarize, 5000), 512);
+    assert_eq!(max_new_tokens(Action::Summarize, 10), 74);
     assert_eq!(max_new_tokens(Action::Polish, 10), 84);
     assert_eq!(max_new_tokens(Action::Polish, 5000), 3072);
     assert_eq!(max_new_tokens(Action::Expand, 10), 158);
@@ -68,4 +71,27 @@ fn cleans_wrapping_fences_and_quotes_the_input_did_not_have() {
     assert_eq!(clean("“你好”", "你好"), "你好");
     assert_eq!(clean("\"quoted\"", "\"quoted\""), "\"quoted\"");
     assert_eq!(clean("  spaced  ", "x"), "spaced");
+}
+
+#[test]
+fn styles_apply_to_polish_and_rewrite_only() {
+    let mut polish = request(Action::Polish, "text");
+    polish.style = Some(Style::Formal);
+    assert!(build(&polish).unwrap().user.contains("formal"));
+    let mut proofread = request(Action::Proofread, "text");
+    proofread.style = Some(Style::Casual);
+    assert!(!build(&proofread).unwrap().user.contains("conversational"));
+    let mut rewrite = request(Action::Rewrite, "text");
+    rewrite.style = Some(Style::Concise);
+    assert!(build(&rewrite).unwrap().user.contains("concise"));
+}
+
+#[test]
+fn summary_modes_change_the_instruction() {
+    let mut summary = request(Action::Summarize, "text");
+    assert!(build(&summary).unwrap().user.contains("a few sentences"));
+    summary.summary = Some(SummaryMode::Points);
+    assert!(build(&summary).unwrap().user.contains("bulleted list"));
+    summary.summary = Some(SummaryMode::OneLine);
+    assert!(build(&summary).unwrap().user.contains("one sentence"));
 }

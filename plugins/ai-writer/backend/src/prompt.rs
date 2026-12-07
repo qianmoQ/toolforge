@@ -29,6 +29,27 @@ pub enum Action {
     Custom,
 }
 
+/// 润色与改写的风格
+#[derive(Debug, Clone, Copy, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub enum Style {
+    Formal,
+    Concise,
+    Casual,
+}
+
+/// 摘要的形式
+#[derive(Debug, Clone, Copy, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub enum SummaryMode {
+    /// 要点列表
+    Points,
+    /// 一句话
+    OneLine,
+    /// 一段话（默认）
+    Paragraph,
+}
+
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Request {
@@ -43,6 +64,12 @@ pub struct Request {
     /// 文本是 Markdown，要保留格式
     #[serde(default)]
     pub markdown: bool,
+    /// 润色、改写的风格；不填时保持原有语气
+    #[serde(default)]
+    pub style: Option<Style>,
+    /// 摘要形式
+    #[serde(default)]
+    pub summary: Option<SummaryMode>,
     /// 使用的模型（资源 id）；不填时用已下载的最大模型
     #[serde(default)]
     pub model: Option<String>,
@@ -55,13 +82,33 @@ pub struct Prompt {
 }
 
 fn task(request: &Request) -> PluginResult<String> {
+    let base = base_task(request)?;
+    Ok(match (request.action, request.style) {
+        (Action::Polish | Action::Rewrite, Some(style)) => format!("{base} {}", style_note(style)),
+        _ => base,
+    })
+}
+
+fn style_note(style: Style) -> &'static str {
+    match style {
+        Style::Formal => "Use a formal, professional register.",
+        Style::Concise => "Make it concise: remove filler and redundancy.",
+        Style::Casual => "Use a relaxed, conversational register.",
+    }
+}
+
+fn base_task(request: &Request) -> PluginResult<String> {
     Ok(match request.action {
         Action::Polish => "Polish the text below: make it clearer, smoother and more natural while keeping its meaning, tone and language.".to_owned(),
         Action::Proofread => "Proofread the text below: fix only typos, grammar and punctuation. Do not rephrase sentences that are already correct.".to_owned(),
         Action::Rewrite => "Rewrite the text below in different words, keeping its meaning and language.".to_owned(),
         Action::Shorten => "Make the text below shorter and more concise, keeping the key points and its language.".to_owned(),
         Action::Expand => "Expand the text below with more detail and explanation, keeping its meaning, tone and language.".to_owned(),
-        Action::Summarize => "Summarize the text below in a few sentences, in the same language as the text.".to_owned(),
+        Action::Summarize => match request.summary.unwrap_or(SummaryMode::Paragraph) {
+            SummaryMode::Points => "Summarize the text below as a short bulleted list of its key points (one \"- \" line each), in the same language as the text.".to_owned(),
+            SummaryMode::OneLine => "Summarize the text below in one sentence, in the same language as the text.".to_owned(),
+            SummaryMode::Paragraph => "Summarize the text below in a few sentences, in the same language as the text.".to_owned(),
+        },
         Action::Translate => {
             let language = request.language.as_deref().map(str::trim).filter(|s| !s.is_empty()).ok_or_else(|| PluginError::new("ai.no_language"))?;
             format!("Translate the text below into {language}. Translate faithfully and naturally.")
@@ -99,7 +146,7 @@ pub fn build(request: &Request) -> PluginResult<Prompt> {
 /// 生成长度上限：摘要较短，扩写较长，其余与原文相当
 pub fn max_new_tokens(action: Action, input_tokens: usize) -> usize {
     match action {
-        Action::Summarize => 512,
+        Action::Summarize => 512.min(input_tokens + 64),
         Action::Expand => (input_tokens * 3 + 128).clamp(128, 3072),
         Action::Shorten => (input_tokens + 64).clamp(64, 2048),
         _ => (input_tokens * 2 + 64).clamp(64, 3072),
