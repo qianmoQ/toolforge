@@ -1,0 +1,97 @@
+{
+  "id": "org.devlive.toolforge.mortgage-calculator",
+  "version": "0.1.0",
+  "name": "i18n:name",
+  "description": "i18n:description",
+  "category": "calc",
+  "keywords": [
+    "mortgage",
+    "loan",
+    "amortization",
+    "prepayment",
+    "lpr",
+    "housing fund",
+    "房贷",
+    "房贷计算器",
+    "等额本息",
+    "等额本金",
+    "公积金",
+    "组合贷",
+    "提前还款",
+    "月供",
+    "利息"
+  ],
+  "accent": "orange",
+  "locales": [
+    "zh-CN",
+    "en-US"
+  ],
+  "minAppVersion": "0.2.0",
+  "permissions": [
+    "clipboard:write",
+    "fs:user-selected"
+  ],
+  "functions": {
+    "plan": {
+      "history": true,
+      "interface": false
+    },
+    "summary": {
+      "interface": {
+        "expose": [
+          "cli",
+          "agent"
+        ],
+        "summary": "i18n:api.summary.summary",
+        "effect": "read",
+        "params": {
+          "type": "object",
+          "required": [
+            "years",
+            "method"
+          ],
+          "properties": {
+            "commercialAmount": {
+              "type": "number",
+              "description": "i18n:api.summary.commercialAmount"
+            },
+            "commercialRate": {
+              "type": "number",
+              "description": "i18n:api.summary.commercialRate"
+            },
+            "fundAmount": {
+              "type": "number",
+              "description": "i18n:api.summary.fundAmount"
+            },
+            "fundRate": {
+              "type": "number",
+              "description": "i18n:api.summary.fundRate"
+            },
+            "years": {
+              "type": "integer",
+              "description": "i18n:api.summary.years"
+            },
+            "method": {
+              "type": "string",
+              "enum": [
+                "equalPayment",
+                "equalPrincipal"
+              ],
+              "description": "i18n:api.summary.method"
+            }
+          }
+        },
+        "examples": [
+          "tfp-mortgage-calculator summary --commercialAmount 1000000 --commercialRate 4.9 --years 30 --method equalPayment --json"
+        ]
+      }
+    },
+    "prepay": {
+      "interface": false
+    },
+    "export": {
+      "interface": false
+    }
+  },
+  "sensitive": false
+}

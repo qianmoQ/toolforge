@@ -1,0 +1,116 @@
+{
+  "name": "房贷计算器",
+  "description": "等额本息与等额本金对比、商贷公积金组合贷、利率调整与提前还款（缩短年限 / 减少月供）方案对比，生成逐月还款计划并导出 CSV",
+  "help": [
+    "等额本息每月还款相同，前期利息占比高；等额本金每月本金相同，首月月供最高、之后逐月减少，总利息更少。",
+    "组合贷的商业贷款与公积金贷款分别计息，每月合并显示。金额以分为单位计算，每月利息四舍五入到分，最后一期还清剩余本金，与银行结果可能有几分钱的差异。",
+    "LPR 浮动利率每年在重定价日按最新 LPR 加点调整，固定利率在整个贷款期内不变。可以在「利率调整」中填写从哪一期开始使用新利率；等额本息会按剩余本金和剩余期数重算月供。",
+    "提前还款在指定一期正常还款之后另外偿还一笔本金：「缩短年限」月供不变、提前还清，省息更多；「减少月供」期数不变、月供降低，现金流更宽松。部分银行对提前还款有期限或违约金要求，请以合同为准。"
+  ],
+  "type": {
+    "commercial": "商业贷款",
+    "fund": "公积金贷款",
+    "combo": "组合贷"
+  },
+  "kind": {
+    "commercial": "商贷",
+    "fund": "公积金"
+  },
+  "method": {
+    "equalPayment": "等额本息",
+    "equalPrincipal": "等额本金"
+  },
+  "methodHint": {
+    "equalPayment": "每月还款金额相同，适合收入稳定、希望月供压力均匀的情况",
+    "equalPrincipal": "每月本金相同、月供逐月递减，前期压力大但总利息更少"
+  },
+  "strategy": {
+    "shortenTerm": "缩短年限",
+    "reducePayment": "减少月供"
+  },
+  "loan": {
+    "title": "贷款",
+    "type": "贷款类型",
+    "commercialAmount": "商贷金额（万元）",
+    "commercialRate": "商贷年利率（%）",
+    "fundAmount": "公积金金额（万元）",
+    "fundRate": "公积金年利率（%）",
+    "years": "期限（年）",
+    "start": "首次还款月份",
+    "method": "还款方式"
+  },
+  "rates": {
+    "title": "利率调整",
+    "add": "添加利率调整",
+    "remove": "删除",
+    "hint": "LPR 浮动利率在重定价日调整，可以在这里添加从某一期开始的新利率；固定利率不用填写。",
+    "kind": "贷款",
+    "month": "从第几期",
+    "rate": "新年利率（%）"
+  },
+  "prepay": {
+    "title": "提前还款",
+    "hint": "打开后可以测算在某一期之后提前还款一笔，并对比缩短年限与减少月供两种方案。",
+    "month": "在第几期之后",
+    "amount": "金额（万元）",
+    "kind": "提前还哪笔贷款",
+    "strategy": "还款计划采用",
+    "compare": "提前还款方案对比",
+    "saved": "比不提前还款少付利息 {{amount}} 元",
+    "shorter": "这笔贷款提前 {{count}} 期还清",
+    "nextPayment": "之后月供 {{amount}} 元"
+  },
+  "summary": {
+    "title": "测算结果",
+    "monthly": "每月月供",
+    "firstMonth": "首月月供",
+    "lastMonth": "末月 {{amount}} 元",
+    "interest": "支付利息",
+    "total": "还款总额",
+    "months": "还款期数",
+    "monthsValue": "{{count}} 期（{{years}} 年）",
+    "otherMore": "改用{{method}}要多付利息 {{diff}} 元，首月月供 {{first}} 元",
+    "otherLess": "改用{{method}}可少付利息 {{diff}} 元，首月月供 {{first}} 元"
+  },
+  "chart": {
+    "label": "每期月供的本金与利息构成",
+    "principal": "本金",
+    "interest": "利息"
+  },
+  "schedule": {
+    "title": "还款计划",
+    "export": "导出",
+    "copyCsv": "复制为 CSV",
+    "saveCsv": "保存为 CSV…",
+    "copied": "已复制",
+    "saved": "已保存",
+    "n": "期数",
+    "date": "月份",
+    "payment": "月供",
+    "principal": "本金",
+    "interest": "利息",
+    "balance": "剩余本金",
+    "prepaid": "（提前还 {{amount}}）"
+  },
+  "errors": {
+    "loan.no_amount": "请填写贷款金额",
+    "loan.bad_term": "期限应在 1 到 {{max}} 年之间",
+    "loan.bad_rate": "年利率应在 0 到 {{max}}% 之间",
+    "loan.bad_amount": "贷款金额不正确",
+    "loan.duplicate_part": "同一种贷款只能填一笔",
+    "loan.bad_month": "期数应在 1 到 {{max}} 之间",
+    "loan.bad_prepayment": "提前还款金额应大于 0",
+    "loan.no_such_part": "没有这笔贷款，无法提前还款"
+  },
+  "api": {
+    "summary": {
+      "summary": "测算房贷月供、总利息与还款总额，并给出另一种还款方式的对比",
+      "commercialAmount": "商业贷款金额（元）",
+      "commercialRate": "商业贷款年利率（%）",
+      "fundAmount": "公积金贷款金额（元）",
+      "fundRate": "公积金贷款年利率（%）",
+      "years": "贷款年限",
+      "method": "还款方式：equalPayment 等额本息，equalPrincipal 等额本金"
+    }
+  }
+}

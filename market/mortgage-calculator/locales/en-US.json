@@ -1,0 +1,117 @@
+{
+  "name": "Mortgage Calculator",
+  "description": "Compare equal installments and equal principal, combine commercial and housing fund loans, model rate changes and prepayments (shorter term or lower payment), and export the monthly schedule as CSV",
+  "help": [
+    "Equal installments keep the monthly payment the same, with more interest early on; equal principal repays the same principal each month, so the first payment is the highest and total interest is lower.",
+    "In a combined loan, the commercial and housing fund loans accrue interest separately and are shown together each month. Amounts are calculated in fen with interest rounded each month and the last payment clearing the balance, so results may differ from a bank's by a few fen.",
+    "An LPR floating rate resets on the repricing date to the latest LPR plus a spread, while a fixed rate never changes. Add the payment from which a new rate applies under Rate changes; equal installments are then recalculated from the remaining balance and term.",
+    "A prepayment repays extra principal after a given payment: Shorten term keeps the payment and finishes earlier, saving more interest; Reduce payment keeps the term and lowers the payment. Some banks restrict prepayments or charge fees, so check your contract."
+  ],
+  "type": {
+    "commercial": "Commercial",
+    "fund": "Housing fund",
+    "combo": "Combined"
+  },
+  "kind": {
+    "commercial": "Commercial",
+    "fund": "Housing fund"
+  },
+  "method": {
+    "equalPayment": "Equal installments",
+    "equalPrincipal": "Equal principal"
+  },
+  "methodHint": {
+    "equalPayment": "The same payment every month, for steady incomes and even pressure",
+    "equalPrincipal": "The same principal every month and falling payments: harder at first, less interest in total"
+  },
+  "strategy": {
+    "shortenTerm": "Shorten term",
+    "reducePayment": "Reduce payment"
+  },
+  "loan": {
+    "title": "Loan",
+    "type": "Loan type",
+    "commercialAmount": "Commercial (10k yuan)",
+    "commercialRate": "Commercial rate (%)",
+    "fundAmount": "Housing fund (10k yuan)",
+    "fundRate": "Housing fund rate (%)",
+    "years": "Term (years)",
+    "start": "First payment month",
+    "method": "Repayment method"
+  },
+  "rates": {
+    "title": "Rate changes",
+    "add": "Add rate change",
+    "remove": "Remove",
+    "hint": "LPR floating rates change on the repricing date; add the new rate and the payment it starts from. Fixed rates need nothing here.",
+    "kind": "Loan",
+    "month": "From payment",
+    "rate": "New rate (%)"
+  },
+  "prepay": {
+    "title": "Prepayment",
+    "hint": "Turn on to model an extra repayment after a given payment and compare shortening the term with reducing the payment.",
+    "month": "After payment",
+    "amount": "Amount (10k yuan)",
+    "kind": "Loan to prepay",
+    "strategy": "Schedule uses",
+    "compare": "Prepayment options",
+    "saved": "Saves {{amount}} yuan of interest",
+    "shorter_one": "This loan ends {{count}} payment earlier",
+    "shorter_other": "This loan ends {{count}} payments earlier",
+    "nextPayment": "Payment afterwards: {{amount}} yuan"
+  },
+  "summary": {
+    "title": "Results",
+    "monthly": "Monthly payment",
+    "firstMonth": "First payment",
+    "lastMonth": "last {{amount}} yuan",
+    "interest": "Total interest",
+    "total": "Total repaid",
+    "months": "Payments",
+    "monthsValue": "{{count}} ({{years}} years)",
+    "otherMore": "{{method}} would cost {{diff}} yuan more interest, with a first payment of {{first}} yuan",
+    "otherLess": "{{method}} would save {{diff}} yuan of interest, with a first payment of {{first}} yuan"
+  },
+  "chart": {
+    "label": "Principal and interest in each payment",
+    "principal": "Principal",
+    "interest": "Interest"
+  },
+  "schedule": {
+    "title": "Schedule",
+    "export": "Export",
+    "copyCsv": "Copy as CSV",
+    "saveCsv": "Save as CSV…",
+    "copied": "Copied",
+    "saved": "Saved",
+    "n": "No.",
+    "date": "Month",
+    "payment": "Payment",
+    "principal": "Principal",
+    "interest": "Interest",
+    "balance": "Balance",
+    "prepaid": "(prepaid {{amount}})"
+  },
+  "errors": {
+    "loan.no_amount": "Enter a loan amount",
+    "loan.bad_term": "The term must be 1 to {{max}} years",
+    "loan.bad_rate": "The rate must be 0 to {{max}}%",
+    "loan.bad_amount": "The loan amount is invalid",
+    "loan.duplicate_part": "Each kind of loan can appear only once",
+    "loan.bad_month": "The payment number must be 1 to {{max}}",
+    "loan.bad_prepayment": "The prepayment must be more than 0",
+    "loan.no_such_part": "There is no such loan to prepay"
+  },
+  "api": {
+    "summary": {
+      "summary": "Estimate the monthly payment, total interest and total repaid for a mortgage, compared with the other repayment method",
+      "commercialAmount": "Commercial loan amount (yuan)",
+      "commercialRate": "Commercial loan annual rate (%)",
+      "fundAmount": "Housing fund loan amount (yuan)",
+      "fundRate": "Housing fund loan annual rate (%)",
+      "years": "Term in years",
+      "method": "equalPayment for equal installments, equalPrincipal for equal principal"
+    }
+  }
+}

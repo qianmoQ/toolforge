@@ -10440,6 +10440,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "tfm-mortgage-calculator"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "tf-plugin-api",
+ "tf-plugin-guest",
+]
+
+[[package]]
 name = "tfm-name-generator"
 version = "0.1.0"
 dependencies = [
