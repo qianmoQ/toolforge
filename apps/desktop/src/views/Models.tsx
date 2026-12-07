@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Badge, Button, Checkbox, Empty, Modal, Progress, SegmentedControl, Spinner, toast } from '@toolforge/ui'
 import { formatBytes, host, startResourceDownload, useErrorMessage, type Manifest, type ResourceStatus } from '@toolforge/plugin-ui-sdk'
-import { invoke } from '@tauri-apps/api/core'
-import { Brain, CloudDownload, FolderOpen, RefreshCw, SquareArrowOutUpRight, Trash2 } from 'lucide-react'
+import { Channel, invoke } from '@tauri-apps/api/core'
+import { Brain, CloudDownload, FolderInput, FolderOpen, RefreshCw, RotateCcw, SquareArrowOutUpRight, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { ToolTile } from '../plugins/ToolIcon'
 import { usePluginText } from '../plugins/usePluginText'
@@ -17,6 +17,7 @@ interface Status extends ResourceStatus {
 
 interface Overview {
   root: string
+  isDefault: boolean
   plugins: { pluginId: string; resources: Status[] }[]
   orphans: { pluginId: string; id: string; size: number }[]
 }
@@ -40,6 +41,8 @@ export function Models() {
   const [selected, setSelected] = useState<string[]>([])
   const [confirm, setConfirm] = useState<'selected' | 'orphans' | null>(null)
   const [deleting, setDeleting] = useState(false)
+  /** 迁移存放位置：目标文件夹（null 表示迁回默认位置）、进度与是否正在进行 */
+  const [move, setMove] = useState<{ directory: string | null; running: boolean; done: number; total: number } | null>(null)
   /** 正在下载的资源与进度（0–1，未知为 null） */
   const [downloads, setDownloads] = useState<Record<string, number | null>>({})
 
@@ -125,6 +128,33 @@ export function Models() {
     }
   }
 
+  const pickLocation = async () => {
+    try {
+      const directory = await host.dialog.openDirectory()
+      if (directory) setMove({ directory, running: false, done: 0, total: 0 })
+    } catch (error) {
+      toast.error(errorMessage(error))
+    }
+  }
+
+  const startMove = async () => {
+    if (!move) return
+    setMove({ ...move, running: true })
+    const channel = new Channel<[number, number]>()
+    channel.onmessage = ([done, total]) => setMove((prev) => prev && { ...prev, done, total })
+    try {
+      const result = await invoke<{ root: string; leftover: boolean }>('resource_relocate', { directory: move.directory, onProgress: channel })
+      toast.success(t('models.move.done', { path: result.root }))
+      if (result.leftover) toast.info(t('models.move.leftover'))
+      setMove(null)
+    } catch (error) {
+      setMove((prev) => prev && { ...prev, running: false })
+      toast.error(errorMessage(error))
+    } finally {
+      void load()
+    }
+  }
+
   const status = (r: Status, k: string) => {
     if (k in downloads) return <Badge variant="info">{t('models.downloading')}</Badge>
     if (r.installed) return <Badge variant="success">{t('models.installed')}</Badge>
@@ -159,6 +189,16 @@ export function Models() {
           <FolderOpen />
           {t('models.reveal')}
         </Button>
+        <Button size="sm" disabled={!overview || Object.keys(downloads).length > 0} onClick={() => void pickLocation()}>
+          <FolderInput />
+          {t('models.move.change')}
+        </Button>
+        {overview && !overview.isDefault && (
+          <Button size="sm" variant="ghost" disabled={Object.keys(downloads).length > 0} onClick={() => setMove({ directory: null, running: false, done: 0, total: 0 })}>
+            <RotateCcw />
+            {t('models.move.reset')}
+          </Button>
+        )}
         <Button size="sm" variant="ghost" onClick={() => void load()} aria-label={t('models.refresh')}>
           <RefreshCw />
         </Button>
@@ -285,6 +325,45 @@ export function Models() {
             <div className="absolute inset-0 flex items-center justify-center gap-2 bg-elevated/85 text-[13px] text-fg">
               <Spinner />
               {t('models.deleting')}
+            </div>
+          )}
+        </div>
+      </Modal>
+      <Modal
+        open={move !== null}
+        onOpenChange={(open) => !open && !move?.running && setMove(null)}
+        title={move?.directory === null ? t('models.move.resetTitle') : t('models.move.title')}
+        description={t('models.move.hint', { size: formatBytes(used + orphanSize) })}
+        closeLabel={t('common:close')}
+        size="md"
+        footer={
+          move?.running ? (
+            <Button onClick={() => void invoke('resource_relocate_cancel')}>{t('common:cancel')}</Button>
+          ) : (
+            <>
+              <Button onClick={() => setMove(null)}>{t('common:cancel')}</Button>
+              <Button variant="primary" onClick={() => void startMove()}>
+                <FolderInput />
+                {t('models.move.start')}
+              </Button>
+            </>
+          )
+        }
+      >
+        <div className="relative h-28 space-y-2 px-5 pb-5 text-[13px]">
+          <p className="text-fg-muted">{t('models.move.from')}</p>
+          <p className="truncate font-mono text-xs text-fg" title={overview?.root}>
+            {overview?.root}
+          </p>
+          <p className="text-fg-muted">{t('models.move.to')}</p>
+          <p className="truncate font-mono text-xs text-fg">{move?.directory === null ? t('models.move.defaultPlace') : `${move?.directory ?? ''}${move?.directory?.includes('\\') ? '\\' : '/'}ToolForge Models`}</p>
+          {move?.running && (
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-elevated/90 px-5 text-fg">
+              <div className="flex items-center gap-2">
+                <Spinner />
+                {t('models.move.moving', { done: formatBytes(move.done), total: formatBytes(move.total) })}
+              </div>
+              <Progress className="w-full" value={move.total > 0 ? (move.done / move.total) * 100 : null} />
             </div>
           )}
         </div>

@@ -480,7 +480,21 @@
       "confirmHint": "You can download them again when needed.",
       "delete": "Delete",
       "deleting": "Deleting…",
-      "deleted": "Deleted"
+      "deleted": "Deleted",
+      "move": {
+        "change": "Change location…",
+        "reset": "Restore default location",
+        "title": "Move model storage",
+        "resetTitle": "Move back to the default location",
+        "hint": "All models ({{size}}) are copied to the new location and checked, then removed from the old one. Models cannot be downloaded during the move.",
+        "from": "Current location",
+        "to": "New location",
+        "defaultPlace": "App data folder (default)",
+        "start": "Move",
+        "moving": "Moving {{done}} of {{total}}",
+        "done": "Models moved to {{path}}",
+        "leftover": "Some files in the old location were in use and could not be removed; you can delete them later"
+      }
     }
   },
   "common": {
@@ -565,7 +579,12 @@
       "agent.invalid_mode": "Invalid access mode",
       "fs.not_a_directory": "Not a folder: {{path}}",
       "agent.invalid_channel": "Unknown channel: {{channel}}",
-      "resource.in_use": "“{{id}}” is still used by a tool; delete it from the tool"
+      "resource.in_use": "“{{id}}” is still used by a tool; delete it from the tool",
+      "resource.moving": "Model storage is being moved; download again afterwards",
+      "resource.downloading": "A model is downloading; move the storage after it finishes",
+      "resource.move_invalid": "Models cannot be moved here: {{path}}",
+      "resource.move_not_empty": "The target folder is not empty: {{path}}",
+      "resource.move_mismatch": "A copied file has the wrong size: {{path}}; the move was cancelled"
     },
     "logs": {
       "task": {

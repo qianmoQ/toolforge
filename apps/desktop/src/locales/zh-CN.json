@@ -476,7 +476,21 @@
       "confirmHint": "删除后需要时可以重新下载。",
       "delete": "删除",
       "deleting": "正在删除…",
-      "deleted": "已删除"
+      "deleted": "已删除",
+      "move": {
+        "change": "更改位置…",
+        "reset": "恢复默认位置",
+        "title": "迁移模型存放位置",
+        "resetTitle": "迁回默认位置",
+        "hint": "将把全部模型（共 {{size}}）复制到新位置并核对，完成后删除原位置的文件。迁移期间不能下载模型。",
+        "from": "当前位置",
+        "to": "新位置",
+        "defaultPlace": "应用数据目录（默认）",
+        "start": "开始迁移",
+        "moving": "正在迁移 {{done}} / {{total}}",
+        "done": "模型已迁移到 {{path}}",
+        "leftover": "原位置有文件被占用未能删除，可稍后手动清理"
+      }
     }
   },
   "common": {
@@ -561,7 +575,12 @@
       "agent.invalid_mode": "无效的授权方式",
       "fs.not_a_directory": "不是文件夹：{{path}}",
       "agent.invalid_channel": "无效的调用通道：{{channel}}",
-      "resource.in_use": "“{{id}}”仍在被工具使用，请在工具中删除"
+      "resource.in_use": "“{{id}}”仍在被工具使用，请在工具中删除",
+      "resource.moving": "正在迁移模型存放位置，请稍后再下载",
+      "resource.downloading": "有模型正在下载，请等下载完成后再迁移",
+      "resource.move_invalid": "不能迁移到这个位置：{{path}}",
+      "resource.move_not_empty": "目标文件夹不是空的：{{path}}",
+      "resource.move_mismatch": "复制后文件大小不一致：{{path}}，已取消迁移"
     },
     "logs": {
       "task": {

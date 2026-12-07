@@ -88,7 +88,7 @@ pub fn run() {
             );
             let store = Arc::new(Store::open(&data_dir.join("toolforge.db"))?);
             let prefs = store.kv_get(commands::PREFS_KEY)?.unwrap_or_default();
-            let resources = Arc::new(Resources::new(data_dir.join("resources")));
+            let resources = Arc::new(Resources::new(resources::initial_root(&store, &data_dir)));
             let tasks = TaskManager::new(store.clone(), data_dir.join("logs").join("tasks"))?
                 .with_resources(resources.clone());
             window::create_main(app.handle(), &prefs)?;
@@ -200,6 +200,8 @@ pub fn run() {
             resources::resource_delete,
             resources::resource_overview,
             resources::resource_delete_orphan,
+            resources::resource_relocate,
+            resources::resource_relocate_cancel,
             updater::update_check,
             updater::update_install,
             updater::app_restart,
