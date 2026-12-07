@@ -11,6 +11,7 @@ export type Route =
   | { view: 'recent' }
   | { view: 'history' }
   | { view: 'market' }
+  | { view: 'models' }
   | { view: 'settings' }
   | { view: 'about' }
 

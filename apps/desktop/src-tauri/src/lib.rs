@@ -198,6 +198,8 @@ pub fn run() {
             resources::resource_list,
             resources::resource_download,
             resources::resource_delete,
+            resources::resource_overview,
+            resources::resource_delete_orphan,
             updater::update_check,
             updater::update_install,
             updater::app_restart,

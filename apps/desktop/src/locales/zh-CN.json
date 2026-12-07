@@ -18,7 +18,8 @@
       "recent": "最近使用",
       "history": "历史记录",
       "settings": "设置",
-      "market": "工具市场"
+      "market": "工具市场",
+      "models": "模型管理"
     },
     "category": {
       "dev": "开发工具",
@@ -434,6 +435,48 @@
       "market": "工具市场",
       "settings": "设置",
       "about": "关于"
+    },
+    "models": {
+      "title": "模型管理",
+      "description": "各个工具在本机使用的 AI 模型：集中查看占用空间、下载、更新与删除。下载以任务运行，可在任务中心查看进度。",
+      "used": "占用空间",
+      "installedCount": "已下载",
+      "countOf": "{{count}} / {{total}} 个",
+      "location": "存放位置",
+      "reveal": "在文件管理器中显示",
+      "refresh": "刷新",
+      "filter": {
+        "label": "筛选",
+        "all": "全部",
+        "downloaded": "已下载",
+        "available": "未下载"
+      },
+      "selected": "已选择 {{count}} 个，共 {{size}}",
+      "clearSelection": "取消选择",
+      "deleteSelected": "删除所选",
+      "empty": "没有符合条件的模型",
+      "downloading": "下载中",
+      "installed": "已下载",
+      "outdated": "有新版本",
+      "partial": "已下载 {{percent}}%",
+      "notInstalled": "未下载",
+      "installedAt": "下载于 {{date}}",
+      "onDisk": "占用 {{size}}",
+      "download": "下载",
+      "resume": "继续下载",
+      "update": "更新",
+      "openTool": "打开工具",
+      "orphans": {
+        "title": "不再使用的文件",
+        "description": "已卸载的工具或旧版本留下了 {{count}} 个模型文件，共 {{size}}，可以放心清理。",
+        "clean": "全部清理",
+        "confirmTitle": "清理不再使用的文件"
+      },
+      "confirmTitle": "删除所选模型",
+      "confirmHint": "删除后需要时可以重新下载。",
+      "delete": "删除",
+      "deleting": "正在删除…",
+      "deleted": "已删除"
     }
   },
   "common": {
@@ -517,7 +560,8 @@
       "cli.unavailable": "命令行工具不可用：安装包中找不到 tfp",
       "agent.invalid_mode": "无效的授权方式",
       "fs.not_a_directory": "不是文件夹：{{path}}",
-      "agent.invalid_channel": "无效的调用通道：{{channel}}"
+      "agent.invalid_channel": "无效的调用通道：{{channel}}",
+      "resource.in_use": "“{{id}}”仍在被工具使用，请在工具中删除"
     },
     "logs": {
       "task": {

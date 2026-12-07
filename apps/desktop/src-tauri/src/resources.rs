@@ -1,12 +1,14 @@
-//! 插件资源（模型等）：查询状态、以任务方式下载（实时进度与日志）、删除。
+//! 插件资源（模型等）：查询状态、以任务方式下载（实时进度与日志）、删除；
+//! 以及模型管理页用的总览：所有插件的资源、占用空间与不再被使用的旧文件。
 
 use std::collections::HashSet;
 use std::sync::{Arc, Mutex};
 
+use serde::Serialize;
 use serde_json::json;
 use tauri::ipc::Channel;
 use tauri::{AppHandle, State};
-use tf_core::{AppError, AppResult, ResourceStatus, TaskEvent};
+use tf_core::{AppError, AppResult, Orphan, ResourceStatus, TaskEvent};
 use tf_plugin_api::ResourceSpec;
 
 use crate::AppState;
@@ -117,6 +119,74 @@ pub fn resource_delete(
     spec(&state, &plugin_id, &resource_id)?;
     if active.contains(&(plugin_id.clone(), resource_id.clone())) {
         return Err(AppError::new("resource.busy").with("id", resource_id));
+    }
+    state.resources.remove(&plugin_id, &resource_id)
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PluginResources {
+    pub plugin_id: String,
+    pub resources: Vec<ResourceStatus>,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Overview {
+    /// 资源存放目录
+    pub root: String,
+    pub plugins: Vec<PluginResources>,
+    pub orphans: Vec<Orphan>,
+}
+
+/// 插件 id → 声明的资源 id
+fn declared(state: &AppState) -> Vec<(String, Vec<String>)> {
+    state
+        .plugins
+        .manifests()
+        .into_iter()
+        .map(|m| {
+            (
+                m.id.clone(),
+                m.resources.iter().map(|r| r.id.clone()).collect(),
+            )
+        })
+        .collect()
+}
+
+#[tauri::command]
+pub fn resource_overview(state: State<'_, AppState>) -> Overview {
+    let plugins = state
+        .plugins
+        .manifests()
+        .into_iter()
+        .filter(|m| !m.resources.is_empty())
+        .map(|m| PluginResources {
+            resources: state.resources.status(&m.id, &m.resources),
+            plugin_id: m.id,
+        })
+        .collect();
+    Overview {
+        root: state.resources.root().to_string_lossy().into_owned(),
+        plugins,
+        orphans: state.resources.orphans(&declared(&state)),
+    }
+}
+
+/// 删除不再被任何插件声明的资源；仍被声明的资源要从插件里删除
+#[tauri::command]
+pub fn resource_delete_orphan(
+    state: State<'_, AppState>,
+    plugin_id: String,
+    resource_id: String,
+) -> AppResult<()> {
+    let orphan = state
+        .resources
+        .orphans(&declared(&state))
+        .into_iter()
+        .any(|o| o.plugin_id == plugin_id && o.id == resource_id);
+    if !orphan {
+        return Err(AppError::new("resource.in_use").with("id", resource_id));
     }
     state.resources.remove(&plugin_id, &resource_id)
 }

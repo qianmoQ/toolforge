@@ -1,5 +1,5 @@
 import { cn, Spinner } from '@toolforge/ui'
-import { ChevronDown, Clock3, House, Star, Store } from 'lucide-react'
+import { Brain, ChevronDown, Clock3, House, Star, Store } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CATEGORIES, normalizeCategory } from '../lib/categories'
@@ -143,6 +143,7 @@ export function Sidebar() {
           badge={changed}
           onClick={() => navigate({ view: 'market' })}
         />
+        <NavItem icon={<Brain />} label={t('nav.models')} active={is('models')} onClick={() => navigate({ view: 'models' })} />
       </nav>
 
       <footer className="shrink-0 border-t border-border">

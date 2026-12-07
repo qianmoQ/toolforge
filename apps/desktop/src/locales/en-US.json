@@ -18,7 +18,8 @@
       "recent": "Recent",
       "history": "History",
       "settings": "Settings",
-      "market": "Tool Market"
+      "market": "Tool Market",
+      "models": "Models"
     },
     "category": {
       "dev": "Developer",
@@ -436,6 +437,50 @@
       "market": "Market",
       "settings": "Settings",
       "about": "About"
+    },
+    "models": {
+      "title": "Models",
+      "description": "The AI models tools use on this computer: see the space they take, and download, update or delete them in one place. Downloads run as tasks you can follow in the task center.",
+      "used": "Space used",
+      "installedCount": "Downloaded",
+      "countOf": "{{count}} of {{total}}",
+      "location": "Location",
+      "reveal": "Show in file manager",
+      "refresh": "Refresh",
+      "filter": {
+        "label": "Filter",
+        "all": "All",
+        "downloaded": "Downloaded",
+        "available": "Not downloaded"
+      },
+      "selected_one": "{{count}} selected, {{size}}",
+      "selected_other": "{{count}} selected, {{size}}",
+      "clearSelection": "Clear selection",
+      "deleteSelected": "Delete selected",
+      "empty": "No models match",
+      "downloading": "Downloading",
+      "installed": "Downloaded",
+      "outdated": "Update available",
+      "partial": "{{percent}}% downloaded",
+      "notInstalled": "Not downloaded",
+      "installedAt": "downloaded {{date}}",
+      "onDisk": "{{size}} on disk",
+      "download": "Download",
+      "resume": "Resume",
+      "update": "Update",
+      "openTool": "Open tool",
+      "orphans": {
+        "title": "Files no longer used",
+        "description_one": "Uninstalled tools or old versions left {{count}} model file, {{size}} in total, that can be removed safely.",
+        "description_other": "Uninstalled tools or old versions left {{count}} model files, {{size}} in total, that can be removed safely.",
+        "clean": "Clean up all",
+        "confirmTitle": "Clean up files no longer used"
+      },
+      "confirmTitle": "Delete selected models",
+      "confirmHint": "You can download them again when needed.",
+      "delete": "Delete",
+      "deleting": "Deleting…",
+      "deleted": "Deleted"
     }
   },
   "common": {
@@ -519,7 +564,8 @@
       "cli.unavailable": "The command line tool is unavailable: tfp is missing from this build",
       "agent.invalid_mode": "Invalid access mode",
       "fs.not_a_directory": "Not a folder: {{path}}",
-      "agent.invalid_channel": "Unknown channel: {{channel}}"
+      "agent.invalid_channel": "Unknown channel: {{channel}}",
+      "resource.in_use": "“{{id}}” is still used by a tool; delete it from the tool"
     },
     "logs": {
       "task": {

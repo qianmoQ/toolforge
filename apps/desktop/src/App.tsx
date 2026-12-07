@@ -20,6 +20,7 @@ import { Collection } from './views/Collection'
 import { History } from './views/History'
 import { Home } from './views/Home'
 import { Market } from './views/Market'
+import { Models } from './views/Models'
 import { Settings } from './views/Settings'
 import { ToolView } from './views/ToolView'
 
@@ -44,6 +45,8 @@ function View({ route }: { route: Route }) {
       return <History />
     case 'market':
       return <Market />
+    case 'models':
+      return <Models />
     case 'settings':
       return <Settings />
     case 'about':

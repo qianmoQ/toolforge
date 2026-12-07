@@ -19,6 +19,8 @@ function tabLabel(route: Route, t: (key: string) => string, pluginName: (id: str
       return t('nav.history')
     case 'market':
       return t('nav.market')
+    case 'models':
+      return t('nav.models')
     case 'settings':
       return t('nav.settings')
     case 'about':
