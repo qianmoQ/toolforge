@@ -1,0 +1,96 @@
+{
+  "name": "身份证号码解析",
+  "description": "离线解析身份证号码的地区、出生日期、年龄、性别与校验码，支持 15 位旧号码和批量校验导出，不查询任何实名信息",
+  "help": [
+    "按 GB 11643 解析号码编码：6 位地址码、8 位出生日期、3 位顺序码（奇数为男、偶数为女）与 1 位校验码（ISO 7064 MOD 11-2）。",
+    "地址码是首次申领时的行政区划代码，撤销或改名后号码仍然有效；这里按出生年份显示当时的名称，并列出历次名称。内置码表来自民政部数据，截至 2020 年。",
+    "15 位旧号码会升位为 18 位并补上校验码。批量模式按换行、逗号或空格分隔，重复号码只算一次。",
+    "所有解析都在本机完成，不联网、不查询任何实名信息；输入不会写入历史记录，导出默认打码。"
+  ],
+  "privacy": "只在本机解析号码编码，不联网、不查询实名信息，输入不记入历史",
+  "tabs": {
+    "single": "单个解析",
+    "batch": "批量校验"
+  },
+  "single": {
+    "title": "身份证号码",
+    "placeholder": "输入 18 位或 15 位号码",
+    "empty": "输入号码开始解析",
+    "hint": "可以带空格或连字符，末位的 x 不区分大小写",
+    "legacy": "15 位旧号码"
+  },
+  "status": {
+    "valid": "有效",
+    "unconfirmed": "地区待确认",
+    "invalid": "无效"
+  },
+  "gender": {
+    "male": "男",
+    "female": "女"
+  },
+  "field": {
+    "region": "地区",
+    "unknownRegion": "码表中没有这个地址码",
+    "history": "历次名称：{{names}}",
+    "now": "至今",
+    "birth": "出生日期",
+    "birthValue": "{{date}}（{{age}} 周岁）",
+    "gender": "性别",
+    "sequence": "顺序码",
+    "sequenceHint": "同一地区同一天出生的人的编号，末位奇数为男、偶数为女",
+    "centenarian": "996–999 为百岁以上老人专用",
+    "check": "校验码",
+    "checkOk": "{{digit}}，校验通过",
+    "checkBad": "应为 {{expected}}，实际为 {{actual}}"
+  },
+  "issues": {
+    "id.length": "位数不对：有 {{length}} 位，应为 18 位或 15 位",
+    "id.chars": "第 {{position}} 位不是数字（只有第 18 位可以是 X）",
+    "id.birth_invalid": "出生日期 {{value}} 不是有效日期",
+    "id.birth_future": "出生日期 {{date}} 晚于今天",
+    "id.check_mismatch": "校验码应为 {{expected}}，实际为 {{actual}}：号码中至少有一位写错",
+    "id.legacy": "15 位旧号码没有校验码，已按规则升位",
+    "id.region_unknown": "地址码 {{code}} 不在内置码表中（码表截至 {{year}} 年），可能是更新的区划，也可能写错",
+    "id.region_retired": "地址码已停用（区划调整），号码本身仍然有效"
+  },
+  "batch": {
+    "input": "号码列表",
+    "placeholder": "每行一个，也可以用逗号或空格分隔",
+    "hint": "最多 10000 个",
+    "result": "校验结果",
+    "valid": "有效 {{count}}",
+    "unconfirmed": "待确认 {{count}}",
+    "invalid": "无效 {{count}}",
+    "duplicates": "重复 {{count}}",
+    "mask": "导出打码",
+    "export": "导出",
+    "copyCsv": "复制为 CSV",
+    "saveCsv": "保存为 CSV…",
+    "copied": "已复制",
+    "saved": "已保存",
+    "empty": "还没有号码",
+    "emptyHint": "在左侧粘贴号码，结果会自动显示"
+  },
+  "table": {
+    "number": "号码",
+    "status": "结果",
+    "region": "地区",
+    "birth": "出生日期",
+    "birthValue": "{{date}}（{{age}}）",
+    "gender": "性别",
+    "issues": "说明"
+  },
+  "errors": {
+    "id.empty": "请输入号码",
+    "id.too_many": "一次最多 {{max}} 个号码",
+    "id.too_large": "输入超过 {{mb}} MB",
+    "id.bad_today": "日期 {{value}} 格式不正确，应为 YYYY-MM-DD"
+  },
+  "api": {
+    "parse": {
+      "summary": "解析身份证号码的地区、出生日期、年龄、性别与校验码（只解析编码，不查询实名信息）",
+      "input": "18 位或 15 位身份证号码",
+      "today": "计算年龄用的日期（YYYY-MM-DD），默认今天"
+    }
+  }
+}

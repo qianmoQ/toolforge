@@ -1,0 +1,33 @@
+{
+  "id": "org.devlive.toolforge.id-card-parser",
+  "version": "0.1.0",
+  "name": "i18n:name",
+  "description": "i18n:description",
+  "category": "text",
+  "keywords": ["id card", "resident id", "gb 11643", "check digit", "identity number", "身份证", "身份证号", "身份证校验", "身份证解析", "校验码", "出生日期", "行政区划"],
+  "accent": "indigo",
+  "locales": ["zh-CN", "en-US"],
+  "minAppVersion": "0.2.0",
+  "permissions": ["clipboard:write", "fs:user-selected"],
+  "functions": {
+    "parse": {
+      "interface": {
+        "expose": ["cli", "agent"],
+        "summary": "i18n:api.parse.summary",
+        "effect": "read",
+        "params": {
+          "type": "object",
+          "required": ["input"],
+          "properties": {
+            "input": { "type": "string", "description": "i18n:api.parse.input", "x-positional": 0, "x-stdin": true, "x-sensitive": true },
+            "today": { "type": "string", "description": "i18n:api.parse.today" }
+          }
+        },
+        "examples": ["tfp-id-card-parser parse 11010519491231002X --json"]
+      }
+    },
+    "batch": { "interface": false },
+    "export": { "interface": false }
+  },
+  "sensitive": true
+}

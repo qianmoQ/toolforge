@@ -1,0 +1,96 @@
+{
+  "name": "ID Number Parser",
+  "description": "Decode Chinese resident ID numbers offline: region, birth date, age, gender and check digit, including old 15-digit numbers and batch checks with export; no identity lookup",
+  "help": [
+    "Numbers are decoded according to GB 11643: a 6-digit region code, an 8-digit birth date, a 3-digit sequence code (odd for men, even for women) and a check digit (ISO 7064 MOD 11-2).",
+    "The region code is the one in force when the number was first issued and stays valid after the region is renamed or merged. The name from the birth year is shown along with every earlier name. The built-in table comes from Ministry of Civil Affairs data up to 2020.",
+    "Old 15-digit numbers are upgraded to 18 digits with a check digit. In batch mode, numbers are separated by line breaks, commas or spaces, and duplicates count once.",
+    "Everything runs on this computer: nothing goes online, no identity information is looked up, inputs are never written to history, and exports are masked by default."
+  ],
+  "privacy": "Decoded only on this computer: no network, no identity lookup, inputs kept out of history",
+  "tabs": {
+    "single": "Single",
+    "batch": "Batch"
+  },
+  "single": {
+    "title": "ID number",
+    "placeholder": "Enter an 18- or 15-digit number",
+    "empty": "Enter a number to decode it",
+    "hint": "Spaces and hyphens are fine, and the final x is case-insensitive",
+    "legacy": "Old 15-digit number"
+  },
+  "status": {
+    "valid": "Valid",
+    "unconfirmed": "Region unconfirmed",
+    "invalid": "Invalid"
+  },
+  "gender": {
+    "male": "Male",
+    "female": "Female"
+  },
+  "field": {
+    "region": "Region",
+    "unknownRegion": "This region code is not in the table",
+    "history": "Names over time: {{names}}",
+    "now": "now",
+    "birth": "Birth date",
+    "birthValue": "{{date}} (age {{age}})",
+    "gender": "Gender",
+    "sequence": "Sequence",
+    "sequenceHint": "Numbers people born on the same day in the same region; odd last digit for men, even for women",
+    "centenarian": "996–999 are reserved for people over 100",
+    "check": "Check digit",
+    "checkOk": "{{digit}}, correct",
+    "checkBad": "Should be {{expected}}, is {{actual}}"
+  },
+  "issues": {
+    "id.length": "Wrong length: {{length}} digits instead of 18 or 15",
+    "id.chars": "Character {{position}} is not a digit (only the 18th may be X)",
+    "id.birth_invalid": "The birth date {{value}} is not a real date",
+    "id.birth_future": "The birth date {{date}} is after today",
+    "id.check_mismatch": "The check digit should be {{expected}}, not {{actual}}: at least one digit is wrong",
+    "id.legacy": "Old 15-digit numbers have no check digit; it was upgraded by the rules",
+    "id.region_unknown": "Region code {{code}} is not in the built-in table (up to {{year}}); it may be newer, or mistyped",
+    "id.region_retired": "The region code is no longer in use after a boundary change; the number itself is still valid"
+  },
+  "batch": {
+    "input": "Numbers",
+    "placeholder": "One per line, or separated by commas or spaces",
+    "hint": "Up to 10,000",
+    "result": "Results",
+    "valid": "{{count}} valid",
+    "unconfirmed": "{{count}} unconfirmed",
+    "invalid": "{{count}} invalid",
+    "duplicates": "{{count}} duplicates",
+    "mask": "Mask on export",
+    "export": "Export",
+    "copyCsv": "Copy as CSV",
+    "saveCsv": "Save as CSV…",
+    "copied": "Copied",
+    "saved": "Saved",
+    "empty": "No numbers yet",
+    "emptyHint": "Paste numbers on the left and results appear automatically"
+  },
+  "table": {
+    "number": "Number",
+    "status": "Result",
+    "region": "Region",
+    "birth": "Birth date",
+    "birthValue": "{{date}} ({{age}})",
+    "gender": "Gender",
+    "issues": "Notes"
+  },
+  "errors": {
+    "id.empty": "Enter a number",
+    "id.too_many": "Up to {{max}} numbers at a time",
+    "id.too_large": "Input is larger than {{mb}} MB",
+    "id.bad_today": "The date {{value}} must be YYYY-MM-DD"
+  },
+  "api": {
+    "parse": {
+      "summary": "Decode a Chinese resident ID number: region, birth date, age, gender and check digit (encoding only, no identity lookup)",
+      "input": "An 18- or 15-digit ID number",
+      "today": "Date used for the age (YYYY-MM-DD), today by default"
+    }
+  }
+}
