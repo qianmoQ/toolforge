@@ -76,6 +76,19 @@ pub struct ResourceStatus {
     /// 已下载但未完成的字节数（可续传）
     pub partial: u64,
     pub installed_at: Option<u64>,
+    /// 已下载的是旧版本（插件声明的校验值变了），需要重新下载
+    pub outdated: bool,
+    /// 实际占用的磁盘空间：已下载文件（含旧版本）与未完成的部分
+    pub on_disk: u64,
+}
+
+/// 不再被任何插件声明的资源：插件已卸载，或新版本不再使用这个模型
+#[derive(Debug, Clone, Serialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct Orphan {
+    pub plugin_id: String,
+    pub id: String,
+    pub size: u64,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -199,9 +212,12 @@ impl Resources {
         specs
             .iter()
             .map(|spec| {
-                let record = self
-                    .record(plugin_id, &spec.id)
-                    .filter(|(_, r)| r.sha256 == spec.sha256);
+                let found = self.record(plugin_id, &spec.id);
+                let stale_size = found
+                    .as_ref()
+                    .filter(|(_, r)| r.sha256 != spec.sha256)
+                    .map(|(_, r)| r.size);
+                let record = found.filter(|(_, r)| r.sha256 == spec.sha256);
                 let partial = self
                     .paths(plugin_id, &spec.id)
                     .ok()
@@ -214,10 +230,61 @@ impl Resources {
                     license: spec.license.clone(),
                     installed: record.is_some(),
                     partial,
-                    installed_at: record.map(|(_, r)| r.installed_at),
+                    installed_at: record.as_ref().map(|(_, r)| r.installed_at),
+                    outdated: stale_size.is_some(),
+                    on_disk: record.map_or(0, |(_, r)| r.size) + stale_size.unwrap_or(0) + partial,
                 }
             })
             .collect()
+    }
+
+    /// 资源存放目录
+    pub fn root(&self) -> &Path {
+        &self.root
+    }
+
+    /// 找出目录中不属于 `known`（插件 id → 声明的资源 id）的资源及其占用空间
+    pub fn orphans(&self, known: &[(String, Vec<String>)]) -> Vec<Orphan> {
+        let mut out = Vec::new();
+        let Ok(dirs) = fs::read_dir(&self.root) else {
+            return out;
+        };
+        for dir in dirs.flatten() {
+            let plugin_id = dir.file_name().to_string_lossy().into_owned();
+            if self.dir(&plugin_id).is_err() || !dir.path().is_dir() {
+                continue;
+            }
+            let declared = known
+                .iter()
+                .find(|(id, _)| *id == plugin_id)
+                .map(|(_, ids)| ids.as_slice())
+                .unwrap_or(&[]);
+            let mut sizes: std::collections::BTreeMap<String, u64> =
+                std::collections::BTreeMap::new();
+            let Ok(files) = fs::read_dir(dir.path()) else {
+                continue;
+            };
+            for file in files.flatten() {
+                let name = file.file_name().to_string_lossy().into_owned();
+                let id = name
+                    .strip_suffix(".json")
+                    .or_else(|| name.strip_suffix(".part"))
+                    .unwrap_or(&name)
+                    .to_owned();
+                if !ResourceSpec::valid_id(&id) || declared.contains(&id) {
+                    continue;
+                }
+                let size = file.metadata().map(|m| m.len()).unwrap_or(0);
+                *sizes.entry(id).or_default() += size;
+            }
+            out.extend(sizes.into_iter().map(|(id, size)| Orphan {
+                plugin_id: plugin_id.clone(),
+                id,
+                size,
+            }));
+        }
+        out.sort_by(|a, b| (&a.plugin_id, &a.id).cmp(&(&b.plugin_id, &b.id)));
+        out
     }
 
     pub fn remove(&self, plugin_id: &str, id: &str) -> AppResult<()> {

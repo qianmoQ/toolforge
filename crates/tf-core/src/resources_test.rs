@@ -144,6 +144,15 @@ fn downloads_verifies_and_reports_status() {
     let status = &resources.status(PLUGIN, std::slice::from_ref(&spec))[0];
     assert!(status.installed && status.installed_at.is_some());
     assert_eq!(status.partial, 0);
+    assert!(!status.outdated);
+    assert_eq!(status.on_disk, data.len() as u64);
+
+    // 插件换了模型版本：旧文件仍占空间，标为待更新
+    let mut newer = spec.clone();
+    newer.sha256 = "0".repeat(64);
+    let status = &resources.status(PLUGIN, std::slice::from_ref(&newer))[0];
+    assert!(!status.installed && status.outdated);
+    assert_eq!(status.on_disk, data.len() as u64);
 
     // 再次下载直接复用
     let again = Ctx::default();
@@ -457,4 +466,51 @@ fn cancellation_during_retry_keeps_an_unlocked_partial_file() {
     let partial = fs::metadata(&part).unwrap().len();
     assert!(partial > 0 && partial <= (data.len() / 2) as u64);
     fs::remove_file(part).unwrap();
+}
+
+#[test]
+fn finds_resources_no_plugin_declares() {
+    let resources = store("orphans");
+    let dir = resources.root().join(PLUGIN);
+    fs::create_dir_all(&dir).unwrap();
+    for (name, size) in [
+        ("model", 10),
+        ("model.json", 2),
+        ("old", 5),
+        ("old.json", 1),
+        ("half.part", 7),
+    ] {
+        fs::write(dir.join(name), vec![0u8; size]).unwrap();
+    }
+    let gone = resources.root().join("org.devlive.toolforge.removed");
+    fs::create_dir_all(&gone).unwrap();
+    fs::write(gone.join("weights"), vec![0u8; 3]).unwrap();
+    // 不是合法插件目录名的条目被忽略
+    fs::create_dir_all(resources.root().join(".hidden")).unwrap();
+
+    let known = vec![(PLUGIN.to_owned(), vec!["model".to_owned()])];
+    let orphans = resources.orphans(&known);
+    assert_eq!(
+        orphans,
+        vec![
+            Orphan {
+                plugin_id: "org.devlive.toolforge.removed".into(),
+                id: "weights".into(),
+                size: 3
+            },
+            Orphan {
+                plugin_id: PLUGIN.into(),
+                id: "half".into(),
+                size: 7
+            },
+            Orphan {
+                plugin_id: PLUGIN.into(),
+                id: "old".into(),
+                size: 6
+            },
+        ]
+    );
+    resources.remove(PLUGIN, "old").unwrap();
+    assert_eq!(resources.orphans(&known).len(), 2);
+    assert!(store("missing-root").orphans(&known).is_empty());
 }

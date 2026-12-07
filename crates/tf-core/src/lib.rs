@@ -12,6 +12,6 @@ pub mod task;
 pub use applog::AppLog;
 pub use error::{AppError, AppResult};
 pub use registry::{PluginRegistry, Suggestion, preview};
-pub use resources::{ResourceStatus, Resources};
+pub use resources::{Orphan, ResourceStatus, Resources};
 pub use store::{AgentPath, HistoryEntry, InterfaceGrant, Store, TaskRecord};
 pub use task::{EventSink, LogLine, TaskEvent, TaskManager, TaskRunner, TaskStatus};
