@@ -1,4 +1,4 @@
-//! ```mermaid 代码块：在 Rust 中把图表渲染成 SVG（mermaid-rs-renderer），预览与导出的
+//! mermaid 代码块：在 Rust 中把图表渲染成 SVG（mermaid-rs-renderer），预览与导出的
 //! HTML 都不依赖 mermaid.js 和网络。
 //!
 //! SVG 以 `<img src="data:image/svg+xml;base64,…">` 嵌入：作为图片的 SVG 不会执行脚本，

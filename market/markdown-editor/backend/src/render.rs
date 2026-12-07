@@ -42,7 +42,7 @@ pub struct Stats {
     pub tasks_done: usize,
     /// `$…$` 与 `$$…$$` 公式数
     pub formulas: usize,
-    /// ```mermaid 图表数
+    /// mermaid 代码块渲染出的图表数
     pub diagrams: usize,
 }
 
