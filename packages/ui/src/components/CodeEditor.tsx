@@ -154,6 +154,19 @@ export interface CodeEditorHandle {
   toggleLinePrefix: (prefix: string, replace?: RegExp) => void
   /** 用文本替换选区，光标移到插入内容之后 */
   insertText: (text: string) => void
+  /** 当前主选区（UTF-16 偏移）与其中的文本；编辑器未就绪时为 null */
+  getSelection: () => EditorSelectionInfo | null
+  /**
+   * 把 [from, to) 替换为 text 并选中替换后的内容；该区间的文本不再等于 expected 时不修改，返回 false
+   * （用于异步处理选区后写回：期间文档被改动就放弃，避免覆盖用户的新输入）
+   */
+  replaceRange: (from: number, to: number, text: string, expected?: string) => boolean
+}
+
+export interface EditorSelectionInfo {
+  from: number
+  to: number
+  text: string
 }
 
 export interface CodeEditorProps {
@@ -235,6 +248,24 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function
       if (!view) return
       view.dispatch(view.state.replaceSelection(text), { scrollIntoView: true })
       view.focus()
+    },
+    getSelection: () => {
+      const view = cm.current?.view
+      if (!view) return null
+      const { from, to } = view.state.selection.main
+      return { from, to, text: view.state.sliceDoc(from, to) }
+    },
+    replaceRange: (from, to, text, expected) => {
+      const view = cm.current?.view
+      if (!view || from < 0 || to < from || to > view.state.doc.length) return false
+      if (expected !== undefined && view.state.sliceDoc(from, to) !== expected) return false
+      view.dispatch({
+        changes: { from, to, insert: text },
+        selection: EditorSelection.range(from, from + text.length),
+        scrollIntoView: true,
+      })
+      view.focus()
+      return true
     },
   }))
 

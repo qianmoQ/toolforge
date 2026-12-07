@@ -8,6 +8,7 @@ export {
   type CodeEditorProps,
   type CodeLanguage,
   type CursorPosition,
+  type EditorSelectionInfo,
   type EditorMark,
 } from './components/CodeEditor'
 export { Drawer, type DrawerProps } from './components/Drawer'
