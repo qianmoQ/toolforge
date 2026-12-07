@@ -6,7 +6,8 @@
 use std::fs::{self, File, OpenOptions};
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
-use std::sync::Once;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Once, RwLock};
 use std::time::{Duration, Instant};
 
 use serde::{Deserialize, Serialize};
@@ -101,7 +102,9 @@ struct Record {
 }
 
 pub struct Resources {
-    root: PathBuf,
+    root: RwLock<PathBuf>,
+    /// 正在迁移存放位置：期间不允许下载
+    moving: AtomicBool,
 }
 
 fn invalid_id(id: &str) -> PluginError {
@@ -173,7 +176,14 @@ pub fn fetch_bytes(url: &str, max: u64) -> PluginResult<Vec<u8>> {
 
 impl Resources {
     pub fn new(root: PathBuf) -> Self {
-        Self { root }
+        Self {
+            root: RwLock::new(root),
+            moving: AtomicBool::new(false),
+        }
+    }
+
+    fn current_root(&self) -> PathBuf {
+        self.root.read().unwrap_or_else(|e| e.into_inner()).clone()
     }
 
     fn dir(&self, plugin_id: &str) -> PluginResult<PathBuf> {
@@ -181,7 +191,7 @@ impl Resources {
         if plugin_id.is_empty() || plugin_id.contains(['/', '\\']) || plugin_id.starts_with('.') {
             return Err(PluginError::new("resource.invalid_id").with("id", plugin_id));
         }
-        Ok(self.root.join(plugin_id))
+        Ok(self.current_root().join(plugin_id))
     }
 
     fn paths(&self, plugin_id: &str, id: &str) -> PluginResult<(PathBuf, PathBuf, PathBuf)> {
@@ -239,14 +249,14 @@ impl Resources {
     }
 
     /// 资源存放目录
-    pub fn root(&self) -> &Path {
-        &self.root
+    pub fn root(&self) -> PathBuf {
+        self.current_root()
     }
 
     /// 找出目录中不属于 `known`（插件 id → 声明的资源 id）的资源及其占用空间
     pub fn orphans(&self, known: &[(String, Vec<String>)]) -> Vec<Orphan> {
         let mut out = Vec::new();
-        let Ok(dirs) = fs::read_dir(&self.root) else {
+        let Ok(dirs) = fs::read_dir(self.current_root()) else {
             return out;
         };
         for dir in dirs.flatten() {
@@ -287,6 +297,56 @@ impl Resources {
         out
     }
 
+    /// 把所有资源迁移到 `target`：逐个复制并核对大小，全部完成后切换目录，再删除旧目录。
+    /// 复制失败或取消时删除已复制的部分，继续使用原目录。返回旧目录是否没能删干净。
+    pub fn relocate(
+        &self,
+        target: &Path,
+        cancel: &dyn Fn() -> bool,
+        progress: &dyn Fn(u64, u64),
+    ) -> PluginResult<bool> {
+        let current = self.current_root();
+        if target == current {
+            return Ok(false);
+        }
+        if !target.is_absolute() || target.starts_with(&current) || current.starts_with(target) {
+            return Err(PluginError::new("resource.move_invalid")
+                .with("path", target.to_string_lossy().as_ref()));
+        }
+        if fs::read_dir(target).is_ok_and(|mut entries| entries.next().is_some()) {
+            return Err(PluginError::new("resource.move_not_empty")
+                .with("path", target.to_string_lossy().as_ref()));
+        }
+        if self.moving.swap(true, Ordering::SeqCst) {
+            return Err(PluginError::new("resource.moving"));
+        }
+        struct Reset<'a>(&'a AtomicBool);
+        impl Drop for Reset<'_> {
+            fn drop(&mut self) {
+                self.0.store(false, Ordering::SeqCst);
+            }
+        }
+        let _reset = Reset(&self.moving);
+
+        let files = files_under(&current);
+        let total: u64 = files.iter().map(|(_, size)| size).sum();
+        let created = !target.exists();
+        let result = copy_all(&current, target, &files, total, cancel, progress);
+        if let Err(error) = result {
+            if created {
+                let _ = fs::remove_dir_all(target);
+            } else {
+                for (relative, _) in &files {
+                    let _ = fs::remove_file(target.join(relative));
+                }
+            }
+            return Err(error);
+        }
+        *self.root.write().unwrap_or_else(|e| e.into_inner()) = target.to_path_buf();
+        let leftover = current.exists() && fs::remove_dir_all(&current).is_err();
+        Ok(leftover)
+    }
+
     pub fn remove(&self, plugin_id: &str, id: &str) -> AppResult<()> {
         let (file, meta, part) = self.paths(plugin_id, id).map_err(AppError::from)?;
         for path in [meta, file, part] {
@@ -306,6 +366,9 @@ impl Resources {
         spec: &ResourceSpec,
         ctx: &dyn TaskContext,
     ) -> PluginResult<PathBuf> {
+        if self.moving.load(Ordering::SeqCst) {
+            return Err(PluginError::new("resource.moving"));
+        }
         let (file, meta, part) = self.paths(plugin_id, &spec.id)?;
         if let Some((path, record)) = self.record(plugin_id, &spec.id)
             && record.sha256 == spec.sha256
@@ -320,8 +383,8 @@ impl Resources {
         if spec.urls.is_empty() {
             return Err(PluginError::new("resource.no_source").with("id", spec.id.as_str()));
         }
-        fs::create_dir_all(file.parent().unwrap_or(&self.root))
-            .map_err(|e| io_error(e, &self.root))?;
+        let root = self.current_root();
+        fs::create_dir_all(file.parent().unwrap_or(&root)).map_err(|e| io_error(e, &root))?;
 
         let client = client()?;
         let start = Instant::now();
@@ -530,6 +593,72 @@ impl Resources {
         );
         Ok(())
     }
+}
+
+/// 目录下所有文件的相对路径与大小（资源目录只有两层：插件目录与其中的文件）
+fn files_under(root: &Path) -> Vec<(PathBuf, u64)> {
+    let mut out = Vec::new();
+    let mut stack = vec![root.to_path_buf()];
+    while let Some(dir) = stack.pop() {
+        let Ok(entries) = fs::read_dir(&dir) else {
+            continue;
+        };
+        for entry in entries.flatten() {
+            let path = entry.path();
+            let Ok(meta) = entry.metadata() else { continue };
+            if meta.is_dir() {
+                stack.push(path);
+            } else if let Ok(relative) = path.strip_prefix(root) {
+                out.push((relative.to_path_buf(), meta.len()));
+            }
+        }
+    }
+    out.sort();
+    out
+}
+
+fn copy_all(
+    from: &Path,
+    to: &Path,
+    files: &[(PathBuf, u64)],
+    total: u64,
+    cancel: &dyn Fn() -> bool,
+    progress: &dyn Fn(u64, u64),
+) -> PluginResult<()> {
+    fs::create_dir_all(to).map_err(|e| io_error(e, to))?;
+    let mut done = 0u64;
+    let mut buffer = vec![0u8; CHUNK];
+    for (relative, size) in files {
+        let source = from.join(relative);
+        let dest = to.join(relative);
+        if let Some(parent) = dest.parent() {
+            fs::create_dir_all(parent).map_err(|e| io_error(e, parent))?;
+        }
+        let mut input = File::open(&source).map_err(|e| io_error(e, &source))?;
+        let mut output = File::create(&dest).map_err(|e| io_error(e, &dest))?;
+        let mut copied = 0u64;
+        loop {
+            if cancel() {
+                return Err(cancelled());
+            }
+            let read = input.read(&mut buffer).map_err(|e| io_error(e, &source))?;
+            if read == 0 {
+                break;
+            }
+            output
+                .write_all(&buffer[..read])
+                .map_err(|e| io_error(e, &dest))?;
+            copied += read as u64;
+            done += read as u64;
+            progress(done, total);
+        }
+        output.sync_all().map_err(|e| io_error(e, &dest))?;
+        if copied != *size {
+            return Err(PluginError::new("resource.move_mismatch")
+                .with("path", relative.to_string_lossy().as_ref()));
+        }
+    }
+    Ok(())
 }
 
 #[cfg(test)]

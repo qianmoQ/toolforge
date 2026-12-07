@@ -514,3 +514,117 @@ fn finds_resources_no_plugin_declares() {
     assert_eq!(resources.orphans(&known).len(), 2);
     assert!(store("missing-root").orphans(&known).is_empty());
 }
+
+fn seed(resources: &Resources) {
+    let dir = resources.root().join(PLUGIN);
+    fs::create_dir_all(&dir).unwrap();
+    fs::write(dir.join("model"), vec![7u8; 300_000]).unwrap();
+    fs::write(
+        dir.join("model.json"),
+        serde_json::to_vec(
+            &json!({ "sha256": "x", "size": 300_000, "url": "u", "installedAt": 1 }),
+        )
+        .unwrap(),
+    )
+    .unwrap();
+    fs::write(dir.join("half.part"), vec![1u8; 10]).unwrap();
+}
+
+#[test]
+fn relocates_every_file_and_switches_the_root() {
+    let resources = store("move-from");
+    seed(&resources);
+    let old = resources.root();
+    let target = std::env::temp_dir().join(format!("tf-resources-{}-move-to", std::process::id()));
+    let _ = fs::remove_dir_all(&target);
+    let last = Mutex::new((0, 0));
+    let leftover = resources
+        .relocate(&target, &|| false, &|done, total| {
+            *last.lock().unwrap() = (done, total)
+        })
+        .unwrap();
+    assert!(!leftover);
+    assert_eq!(resources.root(), target);
+    let total: u64 = ["model", "model.json", "half.part"]
+        .iter()
+        .map(|name| fs::metadata(target.join(PLUGIN).join(name)).unwrap().len())
+        .sum();
+    // 进度按字节报告，最后一次等于总量
+    assert_eq!(*last.lock().unwrap(), (total, total));
+    assert_eq!(
+        resources.path(PLUGIN, "model"),
+        Some(target.join(PLUGIN).join("model"))
+    );
+    assert!(target.join(PLUGIN).join("half.part").exists());
+    assert!(!old.exists());
+    // 搬回原处
+    resources.relocate(&old, &|| false, &|_, _| {}).unwrap();
+    assert!(resources.path(PLUGIN, "model").is_some());
+    assert!(!target.exists());
+}
+
+#[test]
+fn refuses_nested_relative_and_non_empty_targets() {
+    let resources = store("move-checks");
+    seed(&resources);
+    let root = resources.root();
+    let code = |target: &Path| {
+        resources
+            .relocate(target, &|| false, &|_, _| {})
+            .unwrap_err()
+            .code
+    };
+    assert_eq!(code(&root.join("inner")), "resource.move_invalid");
+    assert_eq!(code(root.parent().unwrap()), "resource.move_invalid");
+    assert_eq!(code(Path::new("relative/dir")), "resource.move_invalid");
+    let busy = std::env::temp_dir().join(format!("tf-resources-{}-busy", std::process::id()));
+    fs::create_dir_all(&busy).unwrap();
+    fs::write(busy.join("someone-else"), b"x").unwrap();
+    assert_eq!(code(&busy), "resource.move_not_empty");
+    assert!(busy.join("someone-else").exists());
+    // 同一位置什么都不做
+    assert!(!resources.relocate(&root, &|| false, &|_, _| {}).unwrap());
+}
+
+#[test]
+fn cancelled_moves_clean_up_and_keep_the_old_root() {
+    let resources = store("move-cancel");
+    seed(&resources);
+    let root = resources.root();
+    let target = std::env::temp_dir().join(format!(
+        "tf-resources-{}-move-cancel-to",
+        std::process::id()
+    ));
+    let _ = fs::remove_dir_all(&target);
+    let error = resources
+        .relocate(&target, &|| true, &|_, _| {})
+        .unwrap_err();
+    assert_eq!(error.code, "task.cancelled");
+    assert!(!target.exists());
+    assert_eq!(resources.root(), root);
+    assert!(resources.path(PLUGIN, "model").is_some());
+}
+
+#[test]
+fn downloads_wait_until_a_move_finishes() {
+    let resources = store("move-busy");
+    resources.moving.store(true, Ordering::SeqCst);
+    let data = b"abc".to_vec();
+    let error = resources
+        .download(
+            PLUGIN,
+            &spec(vec!["http://127.0.0.1:9/ok".into()], &data),
+            &Ctx::default(),
+        )
+        .unwrap_err();
+    assert_eq!(error.code, "resource.moving");
+    let target =
+        std::env::temp_dir().join(format!("tf-resources-{}-move-busy-to", std::process::id()));
+    assert_eq!(
+        resources
+            .relocate(&target, &|| false, &|_, _| {})
+            .unwrap_err()
+            .code,
+        "resource.moving"
+    );
+}
